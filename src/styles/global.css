@@ -1,0 +1,27 @@
+/* WazaPay Developers. Tokens da marca (os mesmos da app e do site): chão
+   verde-floresta, lima como acento, creme como texto, cantos rectos. */
+:root {
+  --ground: #16211a; --surface: #1e2b23; --deep: #0f1611; --line: #2c3a30;
+  --lime: #c6f649; --lime-hover: #dbfa85; --cream: #fff8e8; --text-2: #c9d0c8; --muted: #9aa39c;
+  --ink-2: #3a4a3f; --warn: #f5c451; --danger: #ff8a5c;
+  --font: 'Figtree', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --kick: 'Space Grotesk', sans-serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --top: 68px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--top) + 16px); }
+body { margin: 0; background: var(--ground); color: var(--cream); font-family: var(--font); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+img, svg { display: block; max-width: 100%; }
+h1, h2, h3, p, ul, ol, figure, dl, dd { margin: 0; }
+ul, ol { padding: 0; }
+a { color: var(--lime); text-decoration: none; transition: color 0.2s var(--ease); }
+a:hover { color: var(--lime-hover); }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+::selection { background: var(--lime); color: var(--ground); }
+:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+code, kbd, pre { font-family: var(--mono); }
+.skip-link { position: absolute; left: 16px; top: -60px; z-index: 100; background: var(--lime); color: var(--ground); padding: 12px 18px; font-weight: 700; }
+.skip-link:focus { top: 12px; color: var(--ground); }
