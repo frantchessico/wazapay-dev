@@ -51,7 +51,7 @@ openapi: 3.1.0
 
 info:
   title: WazaPay API
-  version: '1.10'
+  version: '1.11'
   summary: Receber pagamentos em Moçambique com um só integrador.
   description: |
     ## O mínimo para cobrar (1.5)
@@ -716,12 +716,41 @@ components:
           $ref: '#/components/schemas/Money'
           description: O que saiu do saldo do comerciante — `amount − feeRefund`.
         reason: { type: [string, 'null'], maxLength: 500 }
-        status: { type: string, enum: [pending, succeeded, failed] }
+        status:
+          type: string
+          enum: [pending, succeeded, failed]
+          description: Os três estados de sempre. O estado fino está em `lifecycleStatus`.
+        lifecycleStatus:
+          type: string
+          enum: [requires_approval, requires_review, processing, succeeded, canceled, failed]
+          description: |
+            (1.11) `requires_approval` — reservado, à espera de outra pessoa da
+            equipa (não saiu dinheiro); `processing` — a caminho de quem pagou;
+            `requires_review` — a operadora devolveu um valor diferente do
+            pedido e a WazaPay está a conferir; `canceled` — cancelado antes de
+            aprovado (`status: failed`, `failureReason: REFUND_CANCELED`).
         failureReason: { type: [string, 'null'] }
         idempotencyKey: { type: string }
         requestedBy: { type: string, description: '`merchant:<id>` ou `client:<id>`.' }
+        approvalRequiredAt: { type: string, format: date-time, description: Só quando o reembolso precisou de aprovação. }
+        approvedBy: { type: string, description: '`client:<id>` de quem aprovou.' }
+        approvedAt: { type: string, format: date-time }
+        reviewReason: { type: string, description: 'Enquanto `requires_review` — hoje `PAYOUT_AMOUNT_MISMATCH`.' }
         ledgerTransactionId: { type: [string, 'null'], format: uuid }
         createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    RefundPolicy:
+      type: object
+      description: A política de reembolsos do negócio (1.11). Sem política, nada é exigido.
+      properties:
+        approvalThreshold:
+          oneOf:
+            - $ref: '#/components/schemas/Money'
+            - { type: 'null' }
+          description: Um reembolso deste valor ou mais espera a aprovação de outra pessoa. `null` — sem limiar.
+        reasonRequired: { type: boolean, description: Se `reason` é obrigatório ao reembolsar. }
+        updatedBy: { type: string }
         updatedAt: { type: string, format: date-time }
 
     Checkout:
@@ -3164,6 +3193,14 @@ paths:
 
         Só pagamentos com carteira WazaPay: um pago com fundos de fora
         (telemóvel, cartão por PSP) responde `422 REFUND_METHOD_NOT_SUPPORTED`.
+
+        **Política do negócio (1.11).** Se a política pede motivo, um pedido
+        sem `reason` responde `400 REFUND_REASON_REQUIRED`. Se o valor chega ao
+        limiar de aprovação, a resposta é `202` com
+        `refund.lifecycleStatus: requires_approval`: o valor fica reservado na
+        cobrança e nenhum dinheiro sai até outra pessoa aprovar
+        (`POST /refunds/{id}/approve`) ou alguém cancelar
+        (`POST /refunds/{id}/cancel`).
       security:
         - apiKey: [payments:write]
       parameters:
@@ -3201,8 +3238,21 @@ paths:
                     properties:
                       refund: { $ref: '#/components/schemas/Refund' }
                       paymentIntent: { $ref: '#/components/schemas/PaymentIntent' }
+        '202':
+          description: (1.11) Reservado, à espera de aprovação — `refund.lifecycleStatus` é `requires_approval`.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      refund: { $ref: '#/components/schemas/Refund' }
+                      paymentIntent: { $ref: '#/components/schemas/PaymentIntent' }
         '400':
-          description: '`INVALID_REFUND_AMOUNT` (não positivo ou outra moeda), `VALIDATION_ERROR`.'
+          description: '`INVALID_REFUND_AMOUNT` (não positivo ou outra moeda), `REFUND_REASON_REQUIRED` (a política do negócio pede motivo), `VALIDATION_ERROR`.'
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -4449,7 +4499,8 @@ paths:
       parameters:
         - name: status
           in: query
-          schema: { type: string, enum: [all, pending, succeeded, failed], default: all }
+          description: '`requires_approval` e `requires_review` (1.11) são fatias de `pending`.'
+          schema: { type: string, enum: [all, pending, succeeded, failed, requires_approval, requires_review], default: all }
         - $ref: '#/components/parameters/LimitQuery'
         - $ref: '#/components/parameters/CursorQuery'
       responses:
@@ -4489,6 +4540,125 @@ paths:
                   success: { type: boolean }
                   data: { $ref: '#/components/schemas/Refund' }
         '404': { description: '`REFUND_NOT_FOUND` — não existe ou é de outro negócio.' }
+
+  /ledger/v1/refunds/{id}/approve:
+    post:
+      tags: [Reembolsos]
+      summary: Aprovar um reembolso à espera (1.11)
+      description: |
+        Só uma **pessoa** da equipa com papel que mexe em pagamentos, e nunca
+        quem pediu o reembolso. Uma chave de API não aprova. Com o PIN exigido
+        nos reembolsos, leva `X-Transaction-Token` (finalidade
+        `merchant_refund`, destino `merchant` / `intent:<id do pagamento>`, o
+        valor do reembolso). Aprovado, o reembolso faz-se logo; se o saldo do
+        negócio já não chegar, fica `failed` e a reserva volta à cobrança.
+      security:
+        - userJwt: []
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          description: Aprovado e feito (ou a caminho, num pagamento por carteira móvel).
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      refund: { $ref: '#/components/schemas/Refund' }
+                      paymentIntent: { $ref: '#/components/schemas/PaymentIntent' }
+        '403':
+          description: '`REFUND_APPROVAL_NEEDS_A_PERSON` (chave de API), `REFUND_SELF_APPROVAL` (quem pediu), `FORBIDDEN` (papel sem escrita).'
+        '404': { description: '`REFUND_NOT_FOUND`.' }
+        '409': { description: '`REFUND_NOT_AWAITING_APPROVAL` — já foi aprovado, cancelado ou nunca precisou.' }
+        '422': { description: '`MERCHANT_INSUFFICIENT_BALANCE` — o reembolso fica `failed`.' }
+
+  /ledger/v1/refunds/{id}/cancel:
+    post:
+      tags: [Reembolsos]
+      summary: Cancelar um reembolso à espera de aprovação (1.11)
+      description: |
+        Devolve a reserva à cobrança. O reembolso fica `status: failed`,
+        `lifecycleStatus: canceled`. Repetir devolve o mesmo. Um reembolso já
+        aprovado ou em curso não se cancela.
+      security:
+        - apiKey: [payments:write]
+        - userJwt: []
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          description: Cancelado.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      refund: { $ref: '#/components/schemas/Refund' }
+                      paymentIntent: { $ref: '#/components/schemas/PaymentIntent' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: '`REFUND_NOT_FOUND`.' }
+        '409': { description: '`REFUND_NOT_AWAITING_APPROVAL`.' }
+
+  /ledger/v1/merchants/{merchantId}/refund-policy:
+    parameters:
+      - $ref: '#/components/parameters/MerchantIdPath'
+    get:
+      tags: [Reembolsos]
+      summary: Ler a política de reembolsos do negócio (1.11)
+      security:
+        - apiKey: [payments:read]
+        - userJwt: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: '#/components/schemas/RefundPolicy' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    put:
+      tags: [Reembolsos]
+      summary: Mudar a política de reembolsos (1.11)
+      description: Só o dono ou um administrador da equipa, em pessoa. Uma chave de API não muda a política.
+      security:
+        - userJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                approvalThreshold:
+                  description: Valor em MZN (`"50.00"`), um `Money`, ou `null` para tirar o limiar.
+                  oneOf:
+                    - { type: string, example: '50.00' }
+                    - $ref: '#/components/schemas/Money'
+                    - { type: 'null' }
+                reasonRequired: { type: boolean }
+      responses:
+        '200':
+          description: A política gravada.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: '#/components/schemas/RefundPolicy' }
+        '400': { description: '`VALIDATION_ERROR` — limiar não positivo ou ilegível.' }
+        '403': { description: '`INSUFFICIENT_ROLE` ou `FORBIDDEN`.' }
 
   /ledger/v1/webhook-subscriptions/{id}/test:
     post:
@@ -4886,7 +5056,8 @@ paths:
         - $ref: '#/components/parameters/MerchantIdPath'
         - name: status
           in: query
-          schema: { type: string, enum: [all, pending, succeeded, failed], default: all }
+          description: '`requires_approval` e `requires_review` (1.11) são fatias de `pending`.'
+          schema: { type: string, enum: [all, pending, succeeded, failed, requires_approval, requires_review], default: all }
         - $ref: '#/components/parameters/LimitQuery'
         - $ref: '#/components/parameters/CursorQuery'
       responses:

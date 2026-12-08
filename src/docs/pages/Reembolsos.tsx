@@ -82,11 +82,51 @@ $r['paymentIntent']['refundStatus']; // partially_refunded | refunded`,
         <C>GET /ledger/v1/payment-intents/{'{id}'}/refunds</C>.
       </P>
 
+      <H2 id="estados">Estados de um reembolso</H2>
+      <P>
+        O <C>status</C> do reembolso tem três valores (<C>pending</C>, <C>succeeded</C>, <C>failed</C>). O estado fino vem em <C>lifecycleStatus</C>:
+      </P>
+      <Table
+        head={['lifecycleStatus', 'status', 'Significa']}
+        rows={[
+          [<C>requires_approval</C>, <C>pending</C>, 'Reservado, à espera de outra pessoa da equipa. Ainda não saiu dinheiro.'],
+          [<C>processing</C>, <C>pending</C>, 'A caminho de quem pagou (um envio da operadora).'],
+          [<C>requires_review</C>, <C>pending</C>, 'A operadora devolveu um valor diferente do pedido. A WazaPay confere e fecha o reembolso num sentido ou no outro.'],
+          [<C>succeeded</C>, <C>succeeded</C>, <>Feito. Sai <C>payment.refunded</C>.</>],
+          [<C>canceled</C>, <C>failed</C>, <>Cancelado antes de aprovado. <C>failureReason</C> é <C>REFUND_CANCELED</C>.</>],
+          [<C>failed</C>, <C>failed</C>, 'Não se fez. O valor volta a poder ser reembolsado.'],
+        ]}
+      />
+
+      <H2 id="aprovacao">Aprovação e motivo obrigatório</H2>
+      <P>
+        Cada negócio pode ter duas regras, que o dono ou um administrador define no painel (Pagamentos › Reembolsos). Sem regras, nada muda.
+      </P>
+      <ul className="dx-list">
+        <li>
+          <b>Motivo obrigatório.</b> Um pedido sem <C>reason</C> responde <C>400 REFUND_REASON_REQUIRED</C>.
+        </li>
+        <li>
+          <b>Limiar de aprovação.</b> Um reembolso desse valor ou mais responde <C>202 Accepted</C> com <C>lifecycleStatus: "requires_approval"</C>. O valor
+          fica reservado na cobrança (conta para o <C>refundStatus</C>), mas o dinheiro só sai quando outra pessoa da equipa aprovar no painel.
+        </li>
+      </ul>
+      <P>
+        Uma chave de API pede e cancela reembolsos, mas não aprova: a aprovação é sempre de uma pessoa, e nunca de quem pediu. Leia as regras com{' '}
+        <C>GET /ledger/v1/merchants/{'{merchantId}'}/refund-policy</C> e cancele um reembolso à espera com:
+      </P>
+      <Endpoint method="POST" path="/ledger/v1/refunds/{id}/cancel" />
+      <P>
+        Trate <C>201</C> e <C>202</C> como «aceite» e decida pelo <C>lifecycleStatus</C>. Diga ao cliente que o dinheiro voltou só depois do evento{' '}
+        <C>payment.refunded</C>. Para ver o que espera aprovação: <C>GET /ledger/v1/refunds?status=requires_approval</C>.
+      </P>
+
       <H2>Quando é recusado</H2>
       <Table
         head={['Código', 'Porquê']}
         rows={[
           [<C>REFUND_EXCEEDS_PAID_AMOUNT</C>, 'Pede mais do que falta devolver.'],
+          [<C>REFUND_REASON_REQUIRED</C>, <>O negócio pede motivo em cada reembolso e o pedido não trouxe <C>reason</C>.</>],
           [<C>MERCHANT_INSUFFICIENT_BALANCE</C>, 'O saldo do negócio não chega para devolver.'],
           [<C>REFUND_METHOD_NOT_SUPPORTED</C>, 'O meio com que se pagou não permite devolução pela API neste momento.'],
           [<C>IDEMPOTENCY_KEY_REUSED</C>, 'A mesma chave idempotente já serviu um reembolso de outro valor.'],

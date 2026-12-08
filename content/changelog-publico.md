@@ -13,6 +13,27 @@ Cada secção tem a versão mais recente primeiro. Tipos de entrada: **Adicionad
 
 ## API v1
 
+### 1.11 — 2026-12-08
+
+- **Adicionado** — `lifecycleStatus` em cada reembolso: `requires_approval`,
+  `processing`, `requires_review`, `succeeded`, `canceled`, `failed`. O
+  `status` (`pending`, `succeeded`, `failed`) não muda.
+- **Adicionado** — política de reembolsos do negócio
+  (`GET`/`PUT /ledger/v1/merchants/{merchantId}/refund-policy`): motivo
+  obrigatório e limiar de aprovação. Sem política, nada muda.
+- **Adicionado** — com limiar, um reembolso desse valor ou mais responde `202`
+  e espera outra pessoa: `POST /ledger/v1/refunds/{id}/approve` e
+  `POST /ledger/v1/refunds/{id}/cancel`. Com motivo obrigatório, um pedido
+  sem `reason` responde `400 REFUND_REASON_REQUIRED`.
+- **Adicionado** — filtros `requires_approval` e `requires_review` nas listas
+  de reembolsos.
+- **Alterado** — um reembolso por carteira móvel em que a operadora devolve um
+  valor diferente do pedido passa a `requires_review` em vez de ficar
+  `pending` sem fim.
+- **Alterado** — reembolsar e cancelar uma cobrança pedem, a uma pessoa da
+  equipa, um papel que mexe em pagamentos; com o papel «ver apenas» respondem
+  `403`.
+
 ### 1.10 — 2026-12-08
 
 - **Adicionado** — resumo e análise dos pagamentos de um período
