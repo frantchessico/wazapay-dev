@@ -13,6 +13,70 @@ Cada secção tem a versão mais recente primeiro. Tipos de entrada: **Adicionad
 
 ## API v1
 
+### 1.10 — 2026-12-08
+
+- **Adicionado** — resumo e análise dos pagamentos de um período
+  (`GET /ledger/v1/payment-intents/summary` e
+  `/merchants/{merchantId}/payments/summary`): totais por estado, volume,
+  taxas, líquido, reembolsado, ticket médio, taxa de sucesso, volume por
+  método e evolução por dia.
+- **Adicionado** — exportação dos pagamentos em CSV com os filtros da lista
+  (`GET /ledger/v1/payment-intents/export` e
+  `/merchants/{merchantId}/payments/export`), até 10 000 linhas.
+
+### 1.9 — 2026-12-08
+
+- **Adicionado** — prazo num checkout: `expiresAt` ao criar. Passado o prazo,
+  pagar responde `410 CHECKOUT_EXPIRED`, a cobrança por pagar expira sozinha
+  e sai `payment.expired`. Sem `expiresAt` nada muda.
+- **Adicionado** — `cancelUrl` (para onde vai quem desiste) e `successUrl`
+  (outro nome para `redirectUrl`) num checkout. O regresso do cliente não
+  prova o pagamento: confirme sempre pelo webhook ou pela API.
+- **Adicionado** — `POST /ledger/v1/checkouts/{id}/cancel` (pagar depois
+  responde `410 CHECKOUT_CANCELED`) e `status` (`open`, `complete`,
+  `expired`, `canceled`) em cada checkout.
+- **Adicionado** — `GET /ledger/v1/payment-methods` e
+  `GET /ledger/v1/public/checkouts/{id}/methods`: os métodos de pagamento, os
+  operadores de cada um, se estão ligados e o que sabem fazer.
+
+### 1.8 — 2026-12-08
+
+- **Adicionado** — eventos `payment.created`, `payment.processing`,
+  `payment.canceled` e `payment.partially_refunded`. São eventos a mais: um
+  cancelamento continua a mandar `payment.failed` (com `reason: canceled`) e
+  um reembolso parcial continua a mandar `payment.refunded` (com
+  `refundStatus: partially_refunded`). Só os recebe quem os subscrever.
+- **Adicionado** — `POST /ledger/v1/webhook-subscriptions/{id}/rotate-secret`:
+  roda o segredo de assinatura sem perder avisos. Durante `overlapHours` (24
+  por omissão, até 72) o cabeçalho `WazaPay-Signature` leva uma assinatura por
+  cada segredo.
+- **Adicionado** — `status` (`delivered`, `retrying`, `exhausted`), `attempts`
+  e `nextRetryAt` em cada entrega, o filtro `status` no histórico, e
+  `GET …/deliveries/{deliveryId}/attempts` com cada tentativa.
+- **Adicionado** — `GET /ledger/v1/refunds` e `GET /ledger/v1/refunds/{id}`
+  com a chave do negócio.
+
+### 1.7 — 2026-12-08
+
+- **Adicionado** — `externalReference` (a sua referência) e `customerRef` (o
+  seu cliente) nas cobranças, ao criar e ao ler.
+- **Adicionado** — `GET /ledger/v1/payment-intents`: a lista das cobranças do
+  negócio pela chave, com os filtros `status`, `q`, `from`, `to`,
+  `externalReference`, `customerRef`, `method`, `minAmount` e `maxAmount`. Os
+  mesmos filtros valem em `/ledger/v1/merchants/{merchantId}/payments`.
+- **Adicionado** — `POST /ledger/v1/payment-intents/{id}/cancel`, com `reason`
+  opcional. O `PATCH {"status": "failed"}` continua a funcionar.
+- **Adicionado** — `GET /ledger/v1/payment-intents/{id}/events`: o histórico
+  imutável dos estados de uma cobrança (estado anterior, novo, quando, origem,
+  motivo e o `X-Request-Id` do pedido). O detalhe de um pagamento
+  (`/merchants/{merchantId}/payments/{id}`) passa a trazê-lo em `events`.
+- **Adicionado** — `lifecycleStatus` nas cobranças: o `status` na linguagem
+  `requires_payment_method` / `requires_confirmation` / `requires_action` /
+  `processing` / `succeeded` / `canceled` / `failed`. O `status` não muda.
+- **Segurança** — uma cobrança `succeeded` já não pode ser tirada desse
+  estado por uma escrita atrasada (um cancelamento em corrida com o
+  pagamento): a base de dados recusa-a.
+
 ### 1.6 — 2026-12-08
 
 - **Adicionado** — planos de subscrição pela API, com a chave do negócio:

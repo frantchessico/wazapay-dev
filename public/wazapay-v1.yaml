@@ -51,7 +51,7 @@ openapi: 3.1.0
 
 info:
   title: WazaPay API
-  version: '1.6'
+  version: '1.10'
   summary: Receber pagamentos em Moçambique com um só integrador.
   description: |
     ## O mínimo para cobrar (1.5)
@@ -401,8 +401,117 @@ components:
           type: [string, 'null']
           format: uuid
           description: O QR estático que originou esta cobrança (uma por pagamento).
+        externalReference:
+          type: [string, 'null']
+          maxLength: 120
+          description: A sua referência (a encomenda, a fatura). Procura-se por ela na lista. Não é única.
+        customerRef:
+          type: [string, 'null']
+          maxLength: 120
+          description: O id do cliente no seu sistema.
+        lifecycleStatus:
+          type: string
+          enum: [requires_payment_method, requires_confirmation, requires_action, processing, succeeded, canceled, failed]
+          description: |
+            O `status` na linguagem do ciclo de vida. É uma leitura; `status`
+            não muda. `created` → `requires_payment_method`; `pending` →
+            `requires_confirmation`; `processing` por telemóvel (à espera do
+            PIN do cliente) → `requires_action`, o resto → `processing`;
+            `failed` por cancelamento ou prazo → `canceled`, por recusa →
+            `failed`. Não há `requires_capture`: nenhum método autoriza sem
+            cobrar.
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
+
+    CountAmount:
+      type: object
+      properties:
+        count: { type: integer }
+        amount: { $ref: '#/components/schemas/Money' }
+
+    PaymentsSummary:
+      type: object
+      properties:
+        from: { type: string, format: date-time }
+        to: { type: string, format: date-time }
+        currency: { type: string }
+        count: { type: integer, description: 'Todas as cobranças do período.' }
+        succeeded: { $ref: '#/components/schemas/CountAmount' }
+        pending: { $ref: '#/components/schemas/CountAmount' }
+        failed:
+          $ref: '#/components/schemas/CountAmount'
+          description: Recusadas (saldo, operador).
+        canceled:
+          $ref: '#/components/schemas/CountAmount'
+          description: Canceladas por quem recebe ou expiradas sem pagamento.
+        gross: { $ref: '#/components/schemas/Money', description: 'O volume pago.' }
+        fees: { $ref: '#/components/schemas/Money' }
+        net: { $ref: '#/components/schemas/Money', description: 'O que o negócio recebeu.' }
+        refunded: { $ref: '#/components/schemas/CountAmount' }
+        averageTicket: { $ref: '#/components/schemas/Money', description: 'Volume pago ÷ pagamentos, ao cêntimo.' }
+        successRateBps:
+          type: [integer, 'null']
+          description: Em pontos base, sobre as cobranças que já acabaram (pagas, recusadas, canceladas, expiradas). `null` sem nenhuma.
+        failureRateBps: { type: [integer, 'null'] }
+        byMethod:
+          type: array
+          items:
+            type: object
+            properties:
+              method: { type: string }
+              count: { type: integer }
+              amount: { $ref: '#/components/schemas/Money' }
+        byDay:
+          type: array
+          items:
+            type: object
+            properties:
+              date: { type: string, format: date }
+              succeeded: { $ref: '#/components/schemas/CountAmount' }
+              pendingCount: { type: integer }
+              failedCount: { type: integer }
+              canceledCount: { type: integer }
+
+    PaymentMethod:
+      type: object
+      properties:
+        type: { type: string, enum: [wallet, mobile_money, card, bank_transfer], description: 'O valor que vai em `methods` de um checkout.' }
+        name: { type: string }
+        providers:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, description: '`wazapay`, `mpesa`, `emola`, `mkesh`, `wazapay_card`, `visa`, `mastercard`.' }
+              name: { type: string }
+              enabled: { type: boolean }
+        currencies: { type: array, items: { type: string } }
+        enabled: { type: boolean }
+        disabledReason: { type: string, description: 'Só quando `enabled` é `false`.' }
+        capabilities:
+          type: object
+          properties:
+            separateCapture: { type: boolean, description: 'Autorizar agora e capturar depois. Sempre `false` hoje.' }
+            refunds: { type: boolean }
+            partialRefunds: { type: boolean }
+            customerAction: { type: string, enum: [pin_in_app, pin_on_phone, card_details_and_code, bank_transfer] }
+            asynchronous: { type: boolean, description: 'O desfecho chega por webhook, não na resposta.' }
+
+    PaymentIntentEvent:
+      type: object
+      description: Uma mudança de estado de uma cobrança. Imutável.
+      properties:
+        id: { type: string, format: uuid }
+        paymentIntentId: { type: string, format: uuid }
+        fromStatus: { type: [string, 'null'], description: 'O estado anterior; null na criação.' }
+        toStatus: { type: string }
+        source:
+          type: string
+          description: '`api:key`, `api:user`, `internal` (o desfecho de um operador ou de um varrimento), `system` ou `migration`.'
+        reason: { type: [string, 'null'], description: 'O motivo de uma falha ou de um cancelamento.' }
+        providerReference: { type: [string, 'null'] }
+        requestId: { type: [string, 'null'], description: 'O `X-Request-Id` do pedido que causou a mudança.' }
+        occurredAt: { type: string, format: date-time }
 
     CreatePaymentIntent:
       type: object
@@ -419,6 +528,8 @@ components:
           description: Opcional. Se vier, tem de ser também uma conta sua.
         method: { type: string }
         metadata: { $ref: '#/components/schemas/Metadata' }
+        externalReference: { type: string, maxLength: 120, description: 'A sua referência (a encomenda, a fatura).' }
+        customerRef: { type: string, maxLength: 120, description: 'O id do cliente no seu sistema.' }
         idempotencyKey: { type: string, minLength: 1 }
 
     PaymentLink:
@@ -634,6 +745,25 @@ components:
           type: [string, 'null']
           format: uri
           description: Para onde levar o cliente depois de pagar.
+        successUrl:
+          type: [string, 'null']
+          format: uri
+          description: O mesmo que `redirectUrl`, com o nome que faz par com `cancelUrl`.
+        cancelUrl:
+          type: [string, 'null']
+          format: uri
+          description: Para onde a página leva o cliente que desiste.
+        expiresAt:
+          type: [string, 'null']
+          format: date-time
+          description: Até quando se pode pagar. `null` = sem prazo.
+        canceledAt: { type: [string, 'null'], format: date-time }
+        status:
+          type: string
+          enum: [open, complete, expired, canceled]
+          description: |
+            `complete`: a cobrança do checkout foi paga. `expired`: o prazo
+            passou sem pagamento. `canceled`: cancelado por quem o criou.
         metadata:
           $ref: '#/components/schemas/Metadata'
           description: |
@@ -706,7 +836,7 @@ components:
         levam a mesma origem (`metadata`, `checkoutId`) que o
         `payment.succeeded`: é por ela que uma loja cancela a encomenda. Os
         `invoice.*` e `subscription.*` são da faturação (§54).
-      enum: [payment.succeeded, payment.refunded, payment.failed, payment.expired, deposit.confirmed, store_cart.paid, inventory.low_stock, invoice.issued, invoice.reminded, invoice.paid, invoice.voided, invoice.refunded, subscription.created, subscription.activated, subscription.renewed, subscription.payment_failed, subscription.updated, subscription.paused, subscription.resumed, subscription.canceled]
+      enum: [payment.created, payment.processing, payment.succeeded, payment.failed, payment.canceled, payment.expired, payment.refunded, payment.partially_refunded, deposit.confirmed, store_cart.paid, inventory.low_stock, invoice.issued, invoice.reminded, invoice.paid, invoice.voided, invoice.refunded, subscription.created, subscription.activated, subscription.renewed, subscription.payment_failed, subscription.updated, subscription.paused, subscription.resumed, subscription.canceled]
 
     WebhookSubscription:
       type: object
@@ -744,6 +874,23 @@ components:
         success: { type: boolean }
         url: { type: string, format: uri }
         createdAt: { type: string, format: date-time, description: A última tentativa. }
+        attempts: { type: integer, description: 'Quantas vezes já se tentou (até 8).' }
+        nextRetryAt: { type: [string, 'null'], format: date-time }
+        status:
+          type: string
+          enum: [delivered, retrying, exhausted]
+          description: |
+            `exhausted`: falhou as oito tentativas e o ledger desistiu. Fica no
+            histórico e só volta a sair se a repetir
+            (`POST …/deliveries/{deliveryId}/retry`).
+
+    WebhookDeliveryAttempt:
+      type: object
+      properties:
+        attempt: { type: integer }
+        httpStatus: { type: [integer, 'null'] }
+        success: { type: boolean }
+        createdAt: { type: string, format: date-time }
 
     # --- o corpo dos webhooks ------------------------------------------------
     #
@@ -2698,6 +2845,226 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+    get:
+      tags: [Cobranças]
+      summary: Listar as cobranças do negócio
+      description: |
+        As cobranças que o negócio da chave recebeu, da mais recente para a
+        mais antiga. Para procurar a cobrança de uma encomenda, use
+        `externalReference`.
+      security:
+        - apiKey: [payments:read]
+      parameters:
+        - name: status
+          in: query
+          description: '`pending` é tudo o que não é terminal; `refunded` inclui os parciais.'
+          schema: { type: string, enum: [all, succeeded, pending, failed, refunded], default: all }
+        - name: q
+          in: query
+          description: Procura no id, na descrição e nas referências.
+          schema: { type: string }
+        - name: from
+          in: query
+          schema: { type: string, format: date-time }
+        - name: to
+          in: query
+          description: Só os criados antes deste instante (ISO 8601).
+          schema: { type: string, format: date-time }
+        - name: externalReference
+          in: query
+          description: A sua referência, igual (não «contém»).
+          schema: { type: string, maxLength: 120 }
+        - name: customerRef
+          in: query
+          schema: { type: string, maxLength: 120 }
+        - name: method
+          in: query
+          schema: { type: string, enum: [wallet, card, mobile_money, bank_transfer] }
+        - name: minAmount
+          in: query
+          description: 'Valor mínimo, em texto: `"150.00"`.'
+          schema: { type: string }
+        - name: maxAmount
+          in: query
+          schema: { type: string }
+        - $ref: '#/components/parameters/LimitQuery'
+        - $ref: '#/components/parameters/CursorQuery'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/ReceivedPayment' }
+                      nextCursor: { type: [string, 'null'] }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /ledger/v1/payment-intents/summary:
+    get:
+      tags: [Cobranças]
+      summary: Resumo e análise das cobranças
+      description: |
+        O painel de pagamentos de um período: quantas cobranças por estado,
+        o volume pago, as taxas, o líquido, o reembolsado, o ticket médio, a
+        taxa de sucesso, o volume por método e a evolução por dia (dias de
+        Maputo). As contas são com inteiros; as taxas vêm em pontos base
+        (9250 = 92,50 %).
+      security:
+        - apiKey: [payments:read]
+      parameters:
+        - name: from
+          in: query
+          description: Instante ISO 8601. Sem ele, 30 dias antes de `to`.
+          schema: { type: string, format: date-time }
+        - name: to
+          in: query
+          description: Instante ISO 8601. Sem ele, agora. O período não passa de 366 dias.
+          schema: { type: string, format: date-time }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: '#/components/schemas/PaymentsSummary' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /ledger/v1/payment-intents/export:
+    get:
+      tags: [Cobranças]
+      summary: Exportar as cobranças em CSV
+      description: |
+        Os pagamentos em CSV, com os filtros da lista. A exportação fica no
+        trilho de auditoria (quem, quando, de onde).
+      security:
+        - apiKey: [payments:read]
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string, enum: [all, succeeded, pending, failed, refunded], default: all }
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: from
+          in: query
+          schema: { type: string, format: date-time }
+        - name: to
+          in: query
+          schema: { type: string, format: date-time }
+        - name: externalReference
+          in: query
+          schema: { type: string }
+        - name: customerRef
+          in: query
+          schema: { type: string }
+        - name: method
+          in: query
+          schema: { type: string, enum: [wallet, card, mobile_money, bank_transfer] }
+        - name: minAmount
+          in: query
+          schema: { type: string }
+        - name: maxAmount
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: |
+            `text/csv`, uma linha por cobrança, valores com duas casas:
+            `payment_id, created_at, status, lifecycle_status, method,
+            currency, amount, fee, net, refunded, refund_status,
+            external_reference, customer_ref, description,
+            ledger_transaction_id`. Uma célula de texto que começa por `=`,
+            `+`, `-` ou `@` leva um apóstrofo, para uma folha de cálculo não a
+            ler como fórmula.
+          content:
+            text/csv:
+              schema: { type: string }
+        '400':
+          description: '`VALIDATION_ERROR`, ou `EXPORT_TOO_LARGE` — mais de 10 000 pagamentos; escolha um período mais curto.'
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /ledger/v1/payment-intents/{id}/cancel:
+    parameters:
+      - $ref: '#/components/parameters/IdPath'
+    post:
+      tags: [Cobranças]
+      summary: Cancelar uma cobrança
+      description: |
+        Só quem recebe, e só uma cobrança por pagar. Repetir devolve a
+        cobrança já cancelada (o motivo da primeira vez mantém-se). Uma
+        cobrança paga não se cancela: devolver dinheiro é um reembolso.
+      security:
+        - apiKey: [payments:write]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string, maxLength: 500, description: 'Fica em `metadata.cancellationReason` e no histórico.' }
+      responses:
+        '200':
+          description: 'Cancelada: `status` fica `failed` e `lifecycleStatus` fica `canceled`. Sai `payment.failed` com o motivo `canceled`.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: '#/components/schemas/PaymentIntent' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: '`PAYMENT_INTENT_TERMINAL` — já paga. `PAYMENT_ALREADY_IN_PROGRESS` — há uma cobrança em curso que ainda pode liquidar.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /ledger/v1/payment-intents/{id}/events:
+    parameters:
+      - $ref: '#/components/parameters/IdPath'
+    get:
+      tags: [Cobranças]
+      summary: Histórico de estados de uma cobrança
+      description: |
+        Cada mudança de estado, da mais antiga para a mais recente: o estado
+        anterior, o novo, quando, de onde veio e porquê. O histórico é
+        imutável e é gravado pela base de dados em todas as mudanças,
+        incluindo as dos operadores e dos varrimentos. Só para quem recebe.
+      security:
+        - apiKey: [payments:read]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/PaymentIntentEvent' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
 
   /ledger/v1/payment-intents/{id}:
     parameters:
@@ -3101,6 +3468,18 @@ paths:
                   description: Obrigatório, com pelo menos um meio (o SDK manda `["wallet"]` se não disser nada).
                 branding: { type: object, additionalProperties: true }
                 redirectUrl: { type: string, format: uri }
+                successUrl: { type: string, format: uri, description: 'O mesmo que `redirectUrl`.' }
+                cancelUrl: { type: string, format: uri, description: 'Para onde vai quem desiste. Só `http(s)`.' }
+                expiresAt:
+                  type: string
+                  format: date-time
+                  description: |
+                    Até quando se pode pagar: entre um minuto e um ano a
+                    partir de agora. Passado o prazo, pagar responde `410
+                    CHECKOUT_EXPIRED`, a cobrança por pagar passa a `failed`
+                    e sai `payment.expired`. Uma cobrança já em curso no
+                    telemóvel do cliente ainda pode concluir. Sem `expiresAt`
+                    o checkout não expira.
                 metadata: { $ref: '#/components/schemas/Metadata' }
                 idempotencyKey: { type: string }
       responses:
@@ -3121,6 +3500,91 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+
+  /ledger/v1/checkouts/{id}/cancel:
+    post:
+      tags: [Checkout]
+      summary: Cancelar um checkout
+      description: |
+        Fecha o checkout de vez e cancela a cobrança dele (sai
+        `payment.failed` com o motivo `canceled`, e `payment.canceled`). Só
+        quem o criou. Repetir devolve o checkout já cancelado. Para fechar
+        temporariamente, desligue-o (`/merchants/{merchantId}/checkouts/{checkoutId}/disable`).
+      security:
+        - apiKey: [payments:write]
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          description: Cancelado.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: '#/components/schemas/Checkout' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: '`CHECKOUT_NOT_FOUND`.' }
+        '409':
+          description: '`CHECKOUT_ALREADY_PAID` — já foi pago; devolver dinheiro é um reembolso. `PAYMENT_ALREADY_IN_PROGRESS` — há uma cobrança em curso.'
+
+  /ledger/v1/payment-methods:
+    get:
+      tags: [Checkout]
+      summary: Métodos de pagamento
+      description: |
+        O registo dos métodos: o que cada um é, por que operadores passa, se
+        está ligado neste ambiente (no modo da chave) e o que sabe fazer. Os
+        desligados também vêm, com o motivo.
+
+        Nenhum método separa a autorização da captura
+        (`capabilities.separateCapture` é sempre `false`): todos cobram num só
+        passo. Não há limites nem taxas por método: a taxa é a do negócio e é
+        igual para todos.
+      security:
+        - apiKey: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/PaymentMethod' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /ledger/v1/public/checkouts/{id}/methods:
+    get:
+      tags: [Público]
+      summary: Métodos que um checkout aceita
+      description: Os métodos de `methods` deste checkout, com o estado de cada um. Sem autenticação, como a página de pagamento.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/PaymentMethod' }
+        '404': { description: '`CHECKOUT_NOT_FOUND`.' }
 
   /ledger/v1/checkouts/{id}:
     get:
@@ -3900,6 +4364,132 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { description: '`SUBSCRIPTION_NOT_FOUND`.' }
 
+  /ledger/v1/webhook-subscriptions/{id}/rotate-secret:
+    post:
+      tags: [Webhooks]
+      summary: Rodar o segredo de assinatura
+      description: |
+        Gera um segredo novo e devolve-o: é a única vez que aparece. O
+        anterior continua a assinar durante `overlapHours`: cada aviso leva
+        dois `v1` no cabeçalho `WazaPay-Signature`, um por segredo, e a
+        verificação aceita qualquer dos dois. Troque o segredo no seu servidor
+        dentro dessa janela e não perde avisos.
+
+        O cabeçalho antigo `X-WazaPay-Signature` leva uma só assinatura e
+        passa logo para o segredo novo: quem ainda confere esse cabeçalho não
+        tem sobreposição.
+      security:
+        - apiKey: [webhooks:manage]
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+        - $ref: '#/components/parameters/OwnerAccountIdQuery'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                overlapHours: { type: integer, minimum: 0, maximum: 72, default: 24 }
+      responses:
+        '200':
+          description: O segredo novo e até quando o anterior ainda assina.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      id: { type: string, format: uuid }
+                      url: { type: string, format: uri }
+                      signingSecret: { type: string }
+                      previousSecretExpiresAt: { type: string, format: date-time }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: '`SUBSCRIPTION_NOT_FOUND` — não existe, não é sua ou está desactivada.' }
+
+  /ledger/v1/webhook-subscriptions/deliveries/{deliveryId}/attempts:
+    get:
+      tags: [Webhooks]
+      summary: Tentativas de uma entrega
+      description: Cada tentativa, da primeira para a última. As entregas anteriores a 2026-12-08 não têm tentativas registadas.
+      security:
+        - apiKey: [webhooks:manage]
+      parameters:
+        - name: deliveryId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/OwnerAccountIdQuery'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/WebhookDeliveryAttempt' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /ledger/v1/refunds:
+    get:
+      tags: [Reembolsos]
+      summary: Listar os reembolsos do negócio
+      security:
+        - apiKey: [payments:read]
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string, enum: [all, pending, succeeded, failed], default: all }
+        - $ref: '#/components/parameters/LimitQuery'
+        - $ref: '#/components/parameters/CursorQuery'
+      responses:
+        '200':
+          description: Do mais recente para o mais antigo.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/Refund' }
+                      nextCursor: { type: [string, 'null'] }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /ledger/v1/refunds/{id}:
+    get:
+      tags: [Reembolsos]
+      summary: Ler um reembolso
+      security:
+        - apiKey: [payments:read]
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: '#/components/schemas/Refund' }
+        '404': { description: '`REFUND_NOT_FOUND` — não existe ou é de outro negócio.' }
+
   /ledger/v1/webhook-subscriptions/{id}/test:
     post:
       tags: [Webhooks]
@@ -3962,6 +4552,10 @@ paths:
         - name: failedOnly
           in: query
           schema: { type: boolean, default: false }
+        - name: status
+          in: query
+          description: '`exhausted` são as que o ledger desistiu de entregar.'
+          schema: { type: string, enum: [delivered, retrying, exhausted] }
         - name: eventType
           in: query
           schema: { $ref: '#/components/schemas/WebhookEventType' }
@@ -4115,6 +4709,27 @@ paths:
           in: query
           description: 'Só os criados a partir deste instante (ISO 8601) — §51.'
           schema: { type: string, format: date-time }
+        - name: to
+          in: query
+          description: Só os criados antes deste instante (ISO 8601).
+          schema: { type: string, format: date-time }
+        - name: externalReference
+          in: query
+          description: A sua referência, igual (não «contém»).
+          schema: { type: string, maxLength: 120 }
+        - name: customerRef
+          in: query
+          schema: { type: string, maxLength: 120 }
+        - name: method
+          in: query
+          schema: { type: string, enum: [wallet, card, mobile_money, bank_transfer] }
+        - name: minAmount
+          in: query
+          description: 'Valor mínimo, em texto: `"150.00"`.'
+          schema: { type: string }
+        - name: maxAmount
+          in: query
+          schema: { type: string }
         - $ref: '#/components/parameters/LimitQuery'
         - $ref: '#/components/parameters/CursorQuery'
       responses:
@@ -4137,6 +4752,98 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { description: '`MERCHANT_NOT_FOUND`.' }
         '409': { description: '`MERCHANT_ACCOUNT_NOT_PROVISIONED`.' }
+
+  /ledger/v1/merchants/{merchantId}/payments/summary:
+    get:
+      tags: [Dinheiro do negócio]
+      summary: Resumo e análise dos pagamentos
+      description: |
+        O painel de pagamentos de um período: quantas cobranças por estado,
+        o volume pago, as taxas, o líquido, o reembolsado, o ticket médio, a
+        taxa de sucesso, o volume por método e a evolução por dia (dias de
+        Maputo). As contas são com inteiros; as taxas vêm em pontos base
+        (9250 = 92,50 %).
+      security:
+        - apiKey: [payments:read]
+        - userJwt: []
+      parameters:
+        - $ref: '#/components/parameters/MerchantIdPath'
+        - name: from
+          in: query
+          description: Instante ISO 8601. Sem ele, 30 dias antes de `to`.
+          schema: { type: string, format: date-time }
+        - name: to
+          in: query
+          description: Instante ISO 8601. Sem ele, agora. O período não passa de 366 dias.
+          schema: { type: string, format: date-time }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: '#/components/schemas/PaymentsSummary' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /ledger/v1/merchants/{merchantId}/payments/export:
+    get:
+      tags: [Dinheiro do negócio]
+      summary: Exportar os pagamentos em CSV
+      description: |
+        Os pagamentos em CSV, com os filtros da lista. A exportação fica no
+        trilho de auditoria (quem, quando, de onde).
+      security:
+        - apiKey: [payments:read]
+        - userJwt: []
+      parameters:
+        - $ref: '#/components/parameters/MerchantIdPath'
+        - name: status
+          in: query
+          schema: { type: string, enum: [all, succeeded, pending, failed, refunded], default: all }
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: from
+          in: query
+          schema: { type: string, format: date-time }
+        - name: to
+          in: query
+          schema: { type: string, format: date-time }
+        - name: externalReference
+          in: query
+          schema: { type: string }
+        - name: customerRef
+          in: query
+          schema: { type: string }
+        - name: method
+          in: query
+          schema: { type: string, enum: [wallet, card, mobile_money, bank_transfer] }
+        - name: minAmount
+          in: query
+          schema: { type: string }
+        - name: maxAmount
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: |
+            `text/csv`, uma linha por cobrança, valores com duas casas:
+            `payment_id, created_at, status, lifecycle_status, method,
+            currency, amount, fee, net, refunded, refund_status,
+            external_reference, customer_ref, description,
+            ledger_transaction_id`. Uma célula de texto que começa por `=`,
+            `+`, `-` ou `@` leva um apóstrofo, para uma folha de cálculo não a
+            ler como fórmula.
+          content:
+            text/csv:
+              schema: { type: string }
+        '400':
+          description: '`VALIDATION_ERROR`, ou `EXPORT_TOO_LARGE` — mais de 10 000 pagamentos; escolha um período mais curto.'
+        '403': { $ref: '#/components/responses/Forbidden' }
 
   /ledger/v1/merchants/{merchantId}/payments/{id}:
     get:

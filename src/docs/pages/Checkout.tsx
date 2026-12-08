@@ -121,6 +121,21 @@ header('Location: ' . $checkout['hostedUrl'], true, 303);`,
   }
 }`}</Response>
 
+      <H2>Prazo, desistência e cancelar</H2>
+      <Table
+        head={['Para', 'Como']}
+        rows={[
+          ['Dar um prazo', <>Envie <C>expiresAt</C> ao criar (entre um minuto e um ano). Passado o prazo, pagar responde <C>410 CHECKOUT_EXPIRED</C>, a cobrança expira sozinha e sai <C>payment.expired</C>.</>],
+          ['Levar de volta quem desiste', <>Envie <C>cancelUrl</C>: a página mostra uma ligação para lá. <C>successUrl</C> é outro nome para <C>redirectUrl</C>.</>],
+          ['Cancelar', <><C>POST /ledger/v1/checkouts/{'{id}'}/cancel</C>. Pagar depois responde <C>410 CHECKOUT_CANCELED</C>. Um checkout já pago não se cancela: faça um reembolso.</>],
+          ['Saber em que ponto está', <>O campo <C>status</C> do checkout: <C>open</C>, <C>complete</C>, <C>expired</C> ou <C>canceled</C>.</>],
+          ['Saber que métodos aceita', <><C>GET /ledger/v1/public/checkouts/{'{id}'}/methods</C> (sem chave) e <C>GET /ledger/v1/payment-methods</C> (todos, com o que cada um sabe fazer).</>],
+        ]}
+      />
+      <Callout>
+        O regresso do cliente à sua loja não prova o pagamento. Confirme sempre pelo webhook <C>payment.succeeded</C> ou pela API.
+      </Callout>
+
       <H2>Mandar o cliente para a página</H2>
       <P>
         Redireccione para o <C>hostedUrl</C> (<C>303</C> depois de um <C>POST</C>), ou abra-o numa janela com o <Link to="/docs/botao">botão wazapay.js</Link>.

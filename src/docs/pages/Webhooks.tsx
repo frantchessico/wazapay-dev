@@ -10,6 +10,10 @@ const EVENTS: Array<[string, string]> = [
   ['payment.failed', 'O pagamento foi recusado ou cancelado. Pode libertar a encomenda.'],
   ['payment.expired', 'O prazo para pagar passou sem pagamento.'],
   ['payment.refunded', 'Um reembolso (total ou parcial) foi feito.'],
+  ['payment.partially_refunded', 'Sai com o payment.refunded quando o reembolso foi só de uma parte.'],
+  ['payment.canceled', 'A cobrança foi cancelada por si. Sai com o payment.failed, que continua a ser enviado.'],
+  ['payment.created', 'Uma cobrança foi criada.'],
+  ['payment.processing', 'O cliente está a pagar (por exemplo, a aprovar no telemóvel).'],
   ['subscription.created', 'Uma subscrição foi criada (ainda por pagar).'],
   ['subscription.activated', 'O primeiro pagamento entrou: dê acesso.'],
   ['subscription.renewed', 'Um novo período foi pago.'],
@@ -169,6 +173,17 @@ echo $sub['signingSecret']; // whsec_… — guarde-o já`,
       </P>
       <P>
         O histórico das entregas (com o código que o seu servidor devolveu) está na mesma página; uma entrega falhada pode ser repetida à mão.
+      </P>
+
+      <H2>Trocar o segredo</H2>
+      <P>
+        <C>POST /ledger/v1/webhook-subscriptions/{'{id}'}/rotate-secret</C> devolve um segredo novo. Durante as 24 horas seguintes (ou as que indicar em{' '}
+        <C>overlapHours</C>, de 0 a 72) cada aviso leva duas assinaturas <C>v1</C> em <C>WazaPay-Signature</C>, uma com cada segredo: troque o segredo no seu
+        servidor nesse intervalo e nenhum aviso é recusado. Com <C>overlapHours: 0</C> o segredo antigo deixa de valer de imediato.
+      </P>
+      <P>
+        Cada entrega tem <C>status</C> (<C>delivered</C>, <C>retrying</C> ou <C>exhausted</C>) e pode ler as tentativas uma a uma em{' '}
+        <C>GET /ledger/v1/webhook-subscriptions/{'{id}'}/deliveries/{'{deliveryId}'}/attempts</C>.
       </P>
 
       <H2>O que chega</H2>

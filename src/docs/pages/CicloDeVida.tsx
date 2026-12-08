@@ -84,6 +84,11 @@ export default function CicloDeVida() {
           ['O estado de um checkout', <><OpRef method="GET" path="/ledger/v1/public/checkouts/{id}/status"><C>GET /ledger/v1/public/checkouts/{'{id}'}/status</C></OpRef> (não precisa de chave)</>],
           ['Uma cobrança, com valores e reembolsos', <OpRef method="GET" path="/ledger/v1/payment-intents/{id}"><C>GET /ledger/v1/payment-intents/{'{id}'}</C></OpRef>],
           ['O histórico de pagamentos do negócio', <OpRef method="GET" path="/ledger/v1/merchants/{merchantId}/payments"><C>GET /ledger/v1/merchants/{'{merchantId}'}/payments</C></OpRef>],
+          ['As cobranças da sua chave, com filtros', <C>GET /ledger/v1/payment-intents</C>],
+          ['As mudanças de estado de uma cobrança', <C>GET /ledger/v1/payment-intents/{'{id}'}/events</C>],
+          ['O resumo de um período (totais, taxas, líquido, por método e por dia)', <C>GET /ledger/v1/payment-intents/summary</C>],
+          ['Os pagamentos em CSV', <C>GET /ledger/v1/payment-intents/export</C>],
+          ['Todos os reembolsos do negócio', <C>GET /ledger/v1/refunds</C>],
           ['Os reembolsos de um pagamento', <OpRef method="GET" path="/ledger/v1/payment-intents/{id}/refunds"><C>GET /ledger/v1/payment-intents/{'{id}'}/refunds</C></OpRef>],
         ]}
       />
@@ -93,11 +98,17 @@ export default function CicloDeVida() {
         <Link to="/docs/convencoes#paginacao">Convenções e limites</Link>.
       </P>
 
+      <P>
+        Também filtra por <C>to</C>, <C>externalReference</C> e <C>customerRef</C> (os que enviou ao criar a cobrança), <C>method</C>, <C>minAmount</C> e{' '}
+        <C>maxAmount</C>. Para cancelar uma cobrança por pagar: <C>POST /ledger/v1/payment-intents/{'{id}'}/cancel</C>, com um <C>reason</C> opcional. Uma
+        cobrança paga nunca muda de estado.
+      </P>
+
       <H2>Prazos</H2>
       <Table
         head={['Forma de cobrar', 'Expira']}
         rows={[
-          ['Checkout', 'Não expira sozinho. Cancele a cobrança quando a encomenda caducar.'],
+          ['Checkout', <>Só expira se enviar <C>expiresAt</C>. Sem ele, cancele-o quando a encomenda caducar.</>],
           ['Link de pagamento', <>Ao fim de 30 dias, ou no <C>expiresAt</C> que enviar.</>],
           ['Código de pagamento', <>Ao fim de 24 horas, ou no <C>expiresAt</C> que enviar.</>],
           ['QR dinâmico', <>Ao fim de 15 minutos, ou no <C>expiresAt</C> que enviar.</>],
