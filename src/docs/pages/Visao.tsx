@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { API, C, Callout, Card, Cards, Code, H1, H2, Lead, P, PANEL, Table } from '../kit'
 
 export default function Visao() {
@@ -38,19 +39,67 @@ $checkout = $wazapay->checkouts->create([
         <Card to="/docs/inicio-rapido" title="Início rápido" icon="bolt">
           Do zero ao primeiro pagamento de teste em 5 minutos, com curl, Node.js ou PHP.
         </Card>
+        <Card to="/docs/autenticacao" title="Autenticação e chaves" icon="lock">
+          Obter, guardar, rodar e revogar chaves. Teste e produção.
+        </Card>
+        <Card to="/docs/valores" title="Dinheiro e valores" icon="card">
+          Porque <C>"150.00"</C> volta como <C>1500000</C>, e o que é taxa, líquido e saldo.
+        </Card>
+      </Cards>
+
+      <H2>Receber um pagamento</H2>
+      <Cards>
+        <Card to="/docs/ciclo-de-vida" title="Ciclo de vida" icon="request">
+          Os estados de um pagamento, do checkout criado ao reembolso.
+        </Card>
+        <Card to="/docs/checkout" title="Página de pagamento" icon="link">
+          Crie um checkout e mande o cliente para a página da WazaPay.
+        </Card>
         <Card to="/docs/botao" title="Botão no seu site" icon="code">
           Duas linhas de HTML e o cliente paga numa janela, sem sair da sua página.
         </Card>
         <Card to="/docs/webhooks" title="Webhooks" icon="bell">
           Confirme cada encomenda no seu servidor, com um aviso assinado.
         </Card>
-        <Card to="/docs/subscricoes" title="Subscrições" icon="request">
+        <Card to="/docs/reembolsos" title="Reembolsos" icon="send">
+          Devolver um pagamento, todo ou em parte.
+        </Card>
+        <Card to="/docs/subscricoes" title="Subscrições" icon="check">
           Planos mensais ou anuais: a WazaPay cobra, a sua app só dá acesso.
         </Card>
-        <Card to="/docs/bibliotecas" title="WooCommerce e SDKs" icon="store">
-          Plugin para WordPress, SDK para Node.js e PHP — ou só HTTP.
+      </Cards>
+
+      <H2>Antes de ir para produção</H2>
+      <Cards>
+        <Card to="/docs/erros" title="Erros" icon="bars">
+          O formato, os códigos, as causas e o que fazer em cada um.
         </Card>
-        <Card to="/referencia" title="Referência da API" icon="terminal">
+        <Card to="/docs/idempotencia" title="Repetir sem cobrar duas vezes" icon="copy">
+          A chave idempotente e as suas regras.
+        </Card>
+        <Card to="/docs/seguranca" title="Segurança" icon="shield">
+          Proteger as chaves, os webhooks e a confirmação de pagamento.
+        </Card>
+        <Card to="/docs/convencoes" title="Convenções e limites" icon="search">
+          Paginação, limite de pedidos, metadata e versões.
+        </Card>
+        <Card to="/docs/producao" title="Ir para produção" icon="home">
+          A lista do que verificar antes de usar <C>sk_live_</C>.
+        </Card>
+        <Card to="/docs/problemas" title="Resolução de problemas" icon="chat">
+          Os tropeços comuns, pelo sintoma, e perguntas frequentes.
+        </Card>
+      </Cards>
+
+      <H2>Bibliotecas e referência</H2>
+      <Cards>
+        <Card to="/docs/bibliotecas" title="SDKs e plugin" icon="store">
+          SDK oficial para Node.js e PHP, plugin para WooCommerce.
+        </Card>
+        <Card to="/docs/bibliotecas/go" title="Go, Python e outras" icon="terminal">
+          Sem SDK: exemplos HTTP testados, com a biblioteca padrão.
+        </Card>
+        <Card to="/referencia" title="Referência da API" icon="download">
           Cada pedido, com os parâmetros e a resposta.
         </Card>
       </Cards>
@@ -63,6 +112,18 @@ $checkout = $wazapay->checkouts->create([
           ['2. O cliente', 'abre a página da WazaPay (ou a janela do botão) e paga com a app, o cartão ou M-Pesa.'],
           ['3. A WazaPay', <>envia o webhook <C>payment.succeeded</C> ao seu servidor, assinado, com a sua <C>metadata</C>.</>],
           ['4. O seu servidor', 'confere a assinatura e o valor e dá a encomenda como paga. O cliente volta ao seu site.'],
+        ]}
+      />
+      <P>
+        O fluxo completo, com os estados e o que fazer quando o pagamento falha ou expira, está em{' '}
+        <Link to="/docs/ciclo-de-vida">O ciclo de vida de um pagamento</Link>.
+      </P>
+      <Table
+        head={['Convenção', 'Em resumo']}
+        rows={[
+          ['Dinheiro', <>Texto em meticais (<C>"150.00"</C>) nos pedidos; unidades menores com 4 casas (<C>1500000</C>) nas respostas. <Link to="/docs/valores">Dinheiro e valores</Link></>],
+          ['Erros', <>Um código HTTP e um <C>error</C> estável; o <C>X-Request-Id</C> identifica o pedido. <Link to="/docs/erros">Erros</Link></>],
+          ['Confirmação', <>Só o webhook <C>payment.succeeded</C> confirma. Pago não é liquidado no banco.</>],
         ]}
       />
 
