@@ -48,7 +48,7 @@ require __DIR__ . '/wazapay-php/src/autoload.php';`,
               curl: `curl ${API}/ledger/v1/checkouts \\
   -H "Authorization: Bearer $WAZAPAY_SECRET_KEY" \\
   -H "Content-Type: application/json" \\
-  -H "Idempotency-Key: encomenda-1001" \\
+  -H "Idempotency-Key: 7f3c1a52-9d0e-4b6a-8c21-5e4f0a9b7d13" \\
   -d '{
     "title": "Encomenda #1001",
     "amount": "150.00",
@@ -64,7 +64,7 @@ const checkout = await wazapay.checkouts.create({
   amount: Money.fromString('150.00'),
   redirectUrl: 'https://a-sua-loja.co.mz/obrigado',
   metadata: { orderId: '1001' },
-  idempotencyKey: 'encomenda-1001',
+  idempotencyKey: '7f3c1a52-9d0e-4b6a-8c21-5e4f0a9b7d13',
 });`,
               php: `$wazapay = new WazaPay\\Client(getenv('WAZAPAY_SECRET_KEY'));
 
@@ -73,7 +73,7 @@ $checkout = $wazapay->checkouts->create([
     'amount' => WazaPay\\Money::fromString('150.00'),
     'redirectUrl' => 'https://a-sua-loja.co.mz/obrigado',
     'metadata' => ['orderId' => '1001'],
-    'idempotencyKey' => 'encomenda-1001',
+    'idempotencyKey' => '7f3c1a52-9d0e-4b6a-8c21-5e4f0a9b7d13',
 ]);`,
             }}
           />

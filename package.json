@@ -9,7 +9,8 @@
     "build": "node scripts/build-data.mjs && tsc -b && vite build",
     "preview": "vite preview --port 5186",
     "typecheck": "tsc -b --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:examples": "node --test examples/node/*.test.mjs && python3 -m unittest discover -s examples/python -q && (cd examples/go && go vet ./... && go test ./...)"
   },
   "dependencies": {
     "@fontsource/figtree": "^5.2.5",

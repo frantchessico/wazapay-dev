@@ -1,4 +1,5 @@
-import { API, C, Callout, Code, Endpoint, H1, H2, Lead, Next, P, Params, Response, Table } from '../kit'
+import { Link } from 'react-router-dom'
+import { API, C, Code, Endpoint, H1, H2, Lead, Next, P, Params, Response, Table } from '../kit'
 
 export default function Reembolsos() {
   return (
@@ -87,14 +88,33 @@ $r['paymentIntent']['refundStatus']; // partially_refunded | refunded`,
         rows={[
           [<C>REFUND_EXCEEDS_PAID_AMOUNT</C>, 'Pede mais do que falta devolver.'],
           [<C>MERCHANT_INSUFFICIENT_BALANCE</C>, 'O saldo do negócio não chega para devolver.'],
-          [<C>REFUND_METHOD_NOT_SUPPORTED</C>, 'O pagamento veio de fora (M-Pesa, e-Mola, mKesh): devolve-se fora da API, por enquanto.'],
+          [<C>REFUND_METHOD_NOT_SUPPORTED</C>, 'O meio com que se pagou não permite devolução pela API neste momento.'],
+          [<C>IDEMPOTENCY_KEY_REUSED</C>, 'A mesma chave idempotente já serviu um reembolso de outro valor.'],
+          [<C>REFUND_FAILED</C>, 'Um reembolso com esta chave já foi recusado. Tente com outra chave.'],
           [<C>PAYMENT_NOT_REFUNDABLE</C>, 'O pagamento não está pago (ou é de outro negócio).'],
         ]}
       />
-      <Callout title="Pagamentos por carteira móvel">
-        Ainda não há devolução automática para M-Pesa, e-Mola ou mKesh: a API só reembolsa o que foi pago com a app ou o cartão WazaPay. Para os outros, combine
-        a devolução com o cliente.
-      </Callout>
+      <H2>Para onde volta o dinheiro</H2>
+      <Table
+        head={['Pago com', 'O reembolso', 'Estado']}
+        rows={[
+          ['App ou cartão WazaPay', 'Volta à carteira (ou ao cartão) de quem pagou, na hora.', <C>succeeded</C>],
+          ['M-Pesa, e-Mola ou mKesh', <>Volta ao número que pagou, por um envio da operadora. Valores com 2 casas decimais, no máximo.</>, <><C>pending</C> até a operadora confirmar; depois <C>succeeded</C> ou <C>failed</C>.</>],
+        ]}
+      />
+      <ul className="dx-list">
+        <li>
+          O evento <C>payment.refunded</C> só sai quando o reembolso está feito. Num reembolso <C>pending</C>, espere pelo evento antes de dizer ao cliente
+          que o dinheiro voltou.
+        </li>
+        <li>Um reembolso que falha na operadora é desfeito: o valor volta a poder ser reembolsado.</li>
+        <li>
+          Se a devolução por esse meio não estiver disponível, a resposta é <C>422 REFUND_METHOD_NOT_SUPPORTED</C>: combine a devolução com o cliente.
+        </li>
+        <li>
+          O valor vai em unidades menores, não em texto. A taxa é devolvida em proporção. Ver <Link to="/docs/valores#reembolsos-parciais">Dinheiro e valores</Link>.
+        </li>
+      </ul>
 
       <Next to="/docs/subscricoes">Subscrições</Next>
     </>

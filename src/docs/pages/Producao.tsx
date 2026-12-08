@@ -9,7 +9,7 @@ const CHECK: Array<[string, React.ReactNode]> = [
   ['Confere o valor e a moeda', <>Antes de despachar, <C>data.amount</C> é o total da encomenda.</>],
   ['Deduplica', <>Guarda o <C>id</C> de cada evento tratado e ignora repetições.</>],
   ['Verifica a assinatura sobre o corpo cru', <>E responde <C>400</C> quando não confere.</>],
-  ['Usa Idempotency-Key', <>Uma por encomenda (por exemplo <C>encomenda-1001</C>), para poder repetir um pedido sem resposta sem cobrar duas vezes.</>],
+  ['Usa Idempotency-Key', <>Uma por encomenda (um UUID guardado com ela), para poder repetir um pedido sem resposta sem cobrar duas vezes.</>],
   ['Trata pending como «a decorrer»', <>Um pagamento por confirmar pode estar a acontecer no telemóvel do cliente. Não volte a cobrar.</>],
   ['Mostrou o estado ao cliente', <>A página de «obrigado» consulta o estado no seu servidor em vez de assumir que pagou.</>],
 ]

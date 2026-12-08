@@ -18,9 +18,9 @@ export default function Autenticacao() {
         head={['Prefixo', 'Onde vive', 'Pode']}
         rows={[
           [<C>sk_live_</C>, 'no seu servidor', 'tudo, com dinheiro real'],
-          [<C>sk_test_</C>, 'no seu servidor', 'tudo, contra a sandbox'],
+          [<C>sk_test_</C>, 'no seu servidor', 'tudo, em modo de teste'],
           [<C>pk_live_</C>, 'no browser do cliente', 'só ler o que já é público'],
-          [<C>pk_test_</C>, 'no browser do cliente', 'idem, na sandbox'],
+          [<C>pk_test_</C>, 'no browser do cliente', 'o mesmo, em modo de teste'],
         ]}
       />
       <Callout kind="warn" title="A chave secreta nunca vai para o browser">
@@ -51,12 +51,70 @@ export default function Autenticacao() {
         equipa, com PIN e código.
       </P>
 
-      <H2>Rodar uma chave</H2>
+      <H2>Obter uma chave</H2>
+      <ol className="dx-list">
+        <li>Registe o negócio no <a href={PANEL}>painel</a>. As chaves de teste funcionam logo.</li>
+        <li>Em <a href={`${PANEL}/programadores`}>Programadores</a>, crie uma chave e escolha o modo: teste ou real.</li>
+        <li>Copie-a nesse momento: a chave aparece uma única vez. A WazaPay não a consegue mostrar de novo.</li>
+      </ol>
       <P>
-        O token aparece uma única vez. Se o perder ou suspeitar que foi exposto, rode a chave no painel ou{' '}
-        <OpRef method="POST" path="/merchants/v1/merchants/{merchantId}/api-keys/{keyId}/rotate">pela API</OpRef>: a antiga deixa de funcionar e recebe uma nova.
+        As chaves criam-se, rodam-se e revogam-se com a sessão de uma pessoa da equipa, no painel. Uma chave de API não cria nem revoga outras chaves.
       </P>
-      <Next to="/docs/testes">Modo de teste</Next>
+
+      <H2>Teste e produção</H2>
+      <P>
+        O endereço é o mesmo; é a chave que escolhe o ambiente. Os dois não se misturam: o que cria com <C>sk_test_</C> não existe para <C>sk_live_</C>, e
+        os endereços de webhook e os seus segredos também são de cada modo.
+      </P>
+      <Table
+        head={['', 'Teste', 'Produção']}
+        rows={[
+          ['Chave', <C>sk_test_…</C>, <C>sk_live_…</C>],
+          ['Dinheiro', 'Nenhum se move', 'Real'],
+          ['Disponível', 'Logo após o registo', 'Depois de o negócio ser verificado'],
+          ['Endereço', <C>{API}</C>, <C>{API}</C>],
+        ]}
+      />
+      <P>
+        Para passar a produção trocam-se a chave e o segredo do webhook, e mais nada no código. A lista completa está em{' '}
+        <Link to="/docs/producao">Ir para produção</Link>.
+      </P>
+
+      <H2>Guardar a chave</H2>
+      <ul className="dx-list">
+        <li>Numa variável de ambiente ou num cofre de segredos do servidor. Nunca no código nem no repositório.</li>
+        <li>Nunca numa app móvel nem no browser: o que lá está pode ser lido por qualquer pessoa.</li>
+        <li>Uma chave por sistema, para poder revogar uma sem parar os outros.</li>
+      </ul>
+
+      <H2>Rodar ou revogar uma chave</H2>
+      <Table
+        head={['', 'O que acontece', 'Quando usar']}
+        rows={[
+          ['Rodar', 'Recebe uma chave nova. A antiga continua a funcionar durante um período de transição: 24 horas por omissão, 7 dias no máximo.', 'Troca de rotina: instale a nova em todos os servidores dentro do período.'],
+          ['Revogar', 'A chave deixa de funcionar. Pode levar até cerca de meio minuto a ser recusada em todo o lado.', 'A chave foi exposta: revogue e crie outra.'],
+        ]}
+      />
+      <P>
+        Uma chave real só se cria ou roda num negócio verificado (<C>409 merchant_not_active</C>). A operação está na referência:{' '}
+        <OpRef method="POST" path="/merchants/v1/merchants/{merchantId}/api-keys/{keyId}/rotate">rodar uma chave</OpRef>.
+      </P>
+
+      <H2>Erros de autenticação</H2>
+      <Table
+        head={['Resposta', 'Causa']}
+        rows={[
+          [<C>401 missing_token</C>, <>Falta o cabeçalho <C>Authorization</C>.</>],
+          [<C>401 invalid_api_key</C>, 'A chave não existe, está mal copiada ou foi revogada.'],
+          [<C>403 merchant_inactive</C>, 'Chave real num negócio ainda não verificado.'],
+          [<C>403 INSUFFICIENT_SCOPE</C>, 'A chave não tem o escopo da operação.'],
+          [<C>403 FORBIDDEN</C>, 'O objecto é de outro negócio.'],
+        ]}
+      />
+      <P>
+        Todos os códigos em <Link to="/docs/erros">Erros</Link>; boas práticas em <Link to="/docs/seguranca">Segurança</Link>.
+      </P>
+      <Next to="/docs/valores">Dinheiro e valores</Next>
     </>
   )
 }

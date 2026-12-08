@@ -1,0 +1,8 @@
+{
+  "nota": "Segredo de exemplo, nunca real.",
+  "secret": "whsec_exemplo0000000000000000000000000000000000000000",
+  "t": "1760233984",
+  "body": "{\"id\":\"0199d6a1-7c3e-7b52-9a41-3f0c8a5d2e17\",\"eventType\":\"payment.succeeded\",\"createdAt\":\"2025-10-12T01:53:04.000Z\",\"occurredAt\":\"2025-10-12T01:53:03.512Z\",\"apiVersion\":\"2026-10-13\",\"data\":{\"paymentIntentId\":\"00bccc84-9521-4572-9bf9-017bb990bba1\",\"checkoutId\":\"93dd563d-f9f4-46c9-8ab3-0b8205a651cf\",\"amount\":{\"amountMinorUnits\":1500000,\"currency\":\"MZN\"},\"metadata\":{\"orderId\":\"ENC-881\"}}}",
+  "v1": "cf4aaabae704db82cf3f9f46cd453edccbcd21fc7199a0e2f559ab07823a79e1",
+  "header": "t=1760233984,v1=cf4aaabae704db82cf3f9f46cd453edccbcd21fc7199a0e2f559ab07823a79e1"
+}

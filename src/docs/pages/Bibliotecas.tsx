@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import pyCheckout from '../../../examples/python/checkout.py?raw'
 import { C, Callout, Code, H1, H2, H3, Lead, Next, P, PANEL, SITE, Table } from '../kit'
 import { NODE_SDK, PHP_SDK, WOO_PLUGIN } from '../downloads'
 import { LibGrid } from '../LibGrid'
@@ -20,6 +21,24 @@ export default function Bibliotecas() {
           ['WooCommerce', 'no WordPress', <><C>sk_</C>, nas definições do plugin</>],
         ]}
       />
+
+      <H2 id="oficiais">O que é oficial</H2>
+      <Table
+        head={['Linguagem', 'O que existe', 'Versão']}
+        rows={[
+          ['Node.js / TypeScript', <>SDK oficial <C>@wazapay/sdk</C></>, NODE_SDK.version],
+          ['PHP', <>SDK oficial <C>wazapay-php</C></>, PHP_SDK.version],
+          ['WordPress', 'Plugin oficial para WooCommerce', WOO_PLUGIN.version],
+          ['Python', <>Sem SDK. Exemplos HTTP com a biblioteca padrão, <a href="#outras">abaixo</a>.</>, 'n/a'],
+          ['Go', <>Sem SDK. <Link to="/docs/bibliotecas/go">Exemplos HTTP</Link> com a biblioteca padrão.</>, 'n/a'],
+          ['Next.js, NestJS', 'Guias que usam o SDK de Node.js.', 'n/a'],
+          ['React, Angular', 'Guias para o browser; o checkout cria-se no seu servidor.', 'n/a'],
+        ]}
+      />
+      <P>
+        Um SDK oficial trata por si a autenticação, a repetição com a mesma chave idempotente, os erros por classe e a verificação dos webhooks. Nas outras
+        linguagens faz esses passos à mão, como nos exemplos. Os exemplos em Python e Go não são SDKs: são código seu, que copia e mantém.
+      </P>
 
       <H2 id="woocommerce">WooCommerce</H2>
       <P>Sem programar: o plugin põe a WazaPay na finalização da compra e confirma as encomendas pelo webhook.</P>
@@ -95,17 +114,10 @@ $wazapay = new WazaPay\\Client(getenv('WAZAPAY_SECRET_KEY'));`}</Code>
         descreve todos — pode gerar um cliente com o <C>openapi-generator</C> — e a <Link to="/docs/webhooks#verificar-a-assinatura-sem-sdk">verificação dos webhooks</Link>{' '}
         tem exemplo em Python.
       </P>
-      <Code lang="python" title="Python (requests)">{`import os, requests
-
-r = requests.post(
-    'https://api-wazapay.savanapoint.com/ledger/v1/checkouts',
-    headers={'Authorization': f"Bearer {os.environ['WAZAPAY_SECRET_KEY']}", 'Idempotency-Key': 'encomenda-1001'},
-    json={'title': 'Encomenda #1001', 'amount': '150.00', 'metadata': {'orderId': '1001'}},
-    timeout=30,
-)
-r.raise_for_status()
-checkout = r.json()['data']
-print(checkout['hostedUrl'])`}</Code>
+      <Code lang="python" title="checkout.py">{pyCheckout}</Code>
+      <P>
+        Este ficheiro e o verificador de webhooks em Python estão na pasta <C>examples/python</C> do portal, com testes automáticos.
+      </P>
       <Next to="/referencia">Referência da API</Next>
     </>
   )

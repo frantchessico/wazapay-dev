@@ -10,12 +10,14 @@ export const sections: DocSection[] = [
       { path: '/docs', title: 'Visão geral', summary: 'O que pode construir com a WazaPay.' },
       { path: '/docs/inicio-rapido', title: 'Início rápido', summary: 'O primeiro pagamento em 5 minutos.', keywords: 'chave sk_test começar primeiro pagamento quickstart' },
       { path: '/docs/autenticacao', title: 'Autenticação e chaves', summary: 'sk_, pk_, escopos e onde cada chave vive.', keywords: 'authorization bearer sk_live pk_test escopos scopes rodar chave api key' },
+      { path: '/docs/valores', title: 'Dinheiro e valores', summary: 'Unidades menores com 4 casas, taxa, líquido e saldo.', keywords: 'amount amountMinorUnits 1500000 150.00 minor units fee net taxa líquido casas decimais mzn arredondamento liquidação' },
       { path: '/docs/testes', title: 'Modo de teste', summary: 'Chaves de teste e números que simulam cada desfecho.', keywords: 'sandbox sk_test 0000 simulador m-pesa números de teste' },
     ],
   },
   {
     title: 'Receber pagamentos',
     pages: [
+      { path: '/docs/ciclo-de-vida', title: 'Ciclo de vida de um pagamento', summary: 'Estados, consulta, prazos e cancelamento.', keywords: 'estado status pending processing succeeded failed expired canceled cancelar histórico consultar fluxo' },
       { path: '/docs/checkout', title: 'Página de pagamento', summary: 'Crie um checkout e mande o cliente para a página da WazaPay.', keywords: 'checkout hostedUrl redirectUrl metadata orderId página alojada' },
       { path: '/docs/botao', title: 'Botão no seu site', summary: 'O wazapay.js abre o pagamento numa janela, sem sair do site.', keywords: 'wazapay.js popup botão embed javascript html' },
       { path: '/docs/links', title: 'Links de pagamento', summary: 'Um link com valor fixo, para partilhar por WhatsApp ou SMS.', keywords: 'payment-links link whatsapp sms partilhar' },
@@ -53,6 +55,9 @@ export const sections: DocSection[] = [
       { path: '/docs/producao', title: 'Ir para produção', summary: 'A lista do que verificar antes de usar sk_live_.', keywords: 'live checklist sk_live verificação' },
       { path: '/docs/erros', title: 'Erros', summary: 'O formato dos erros e os códigos a tratar.', keywords: 'error 400 401 403 404 409 422 429 códigos' },
       { path: '/docs/idempotencia', title: 'Repetir sem cobrar duas vezes', summary: 'A chave Idempotency-Key.', keywords: 'idempotency-key retry repetir timeout' },
+      { path: '/docs/convencoes', title: 'Convenções e limites', summary: 'Paginação, limite de pedidos, metadata e versões.', keywords: 'paginação cursor limit nextCursor rate limit 429 retry-after versão v1 apiVersion metadata filtros ordenação' },
+      { path: '/docs/seguranca', title: 'Segurança', summary: 'Proteger as chaves, os webhooks e a confirmação de pagamento.', keywords: 'segurança https chave segredo whsec replay rotação browser frontend' },
+      { path: '/docs/problemas', title: 'Resolução de problemas', summary: 'Os tropeços comuns, pelo sintoma, e perguntas frequentes.', keywords: 'troubleshooting faq perguntas frequentes problema não funciona ajuda apoio' },
     ],
   },
   {

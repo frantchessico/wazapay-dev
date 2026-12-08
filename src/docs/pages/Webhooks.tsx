@@ -1,4 +1,8 @@
 import { Link } from 'react-router-dom'
+import nodeVerificar from '../../../examples/node/webhook.mjs?raw'
+import nodeDedup from '../../../examples/node/dedup.mjs?raw'
+import pyVerificar from '../../../examples/python/webhook.py?raw'
+import goWebhook from '../../../examples/go/webhook.go?raw'
 import { API, C, Callout, Code, H1, H2, H3, Lead, Next, P, PANEL, Response, Table } from '../kit'
 
 const EVENTS: Array<[string, string]> = [
@@ -22,7 +26,7 @@ const EVENTS: Array<[string, string]> = [
 export default function Webhooks() {
   return (
     <>
-      <H1 kicker="Receber pagamentos">Webhooks</H1>
+      <H1 kicker="Webhooks">Receber eventos</H1>
       <Lead>
         Um webhook é um pedido <C>POST</C> que a WazaPay faz ao seu servidor quando algo acontece — um pagamento entrou, uma subscrição foi renovada. É assim
         que o seu sistema sabe, com certeza, que pode despachar.
@@ -53,7 +57,9 @@ app.post('/webhooks/wazapay', express.raw({ type: 'application/json' }), async (
     throw erro;
   }
 
-  if (await jaTratado(evento.id)) return res.status(200).end();   // pode chegar duas vezes
+  // Pode chegar duas vezes, até ao mesmo tempo: registe o id com uma inserção
+  // única (INSERT … ON CONFLICT DO NOTHING). false = já tinha chegado.
+  if (!(await registarEvento(evento.id))) return res.status(200).end();
 
   switch (evento.eventType) {
     case 'payment.succeeded': {
@@ -67,7 +73,6 @@ app.post('/webhooks/wazapay', express.raw({ type: 'application/json' }), async (
       break;
   }
 
-  await marcarTratado(evento.id);
   res.status(200).end();
 });`,
           php: `<?php
@@ -83,7 +88,8 @@ try {
     exit;
 }
 
-if (ja_tratado($evento['id'])) {                         // pode chegar duas vezes
+// INSERT … ON CONFLICT DO NOTHING: false = o id já tinha chegado
+if (!registar_evento($evento['id'])) {
     http_response_code(200);
     exit;
 }
@@ -99,25 +105,24 @@ switch ($evento['eventType']) {
         break;
 }
 
-marcar_tratado($evento['id']);
 http_response_code(200);`,
-          python: `# Flask, sem SDK
-import hashlib, hmac, json, os, time
+          python: `# Flask, sem SDK. assinatura_valida está em «Verificar a assinatura sem SDK».
+import json, os
 from flask import Flask, request, abort
+from webhook import assinatura_valida
 
 app = Flask(__name__)
-SEGREDO = os.environ['WAZAPAY_WEBHOOK_SECRET'].encode()
+app.config['MAX_CONTENT_LENGTH'] = 1 << 20           # recusa corpos acima de 1 MiB
 
 @app.post('/webhooks/wazapay')
 def webhook():
     corpo = request.get_data()                       # bytes crus
-    partes = dict(p.split('=', 1) for p in request.headers.get('WazaPay-Signature', '').split(',') if '=' in p)
-    t = partes.get('t', '')
-    esperada = hmac.new(SEGREDO, f'{t}.'.encode() + corpo, hashlib.sha256).hexdigest()
-    if not t.isdigit() or abs(time.time() - int(t)) > 300 or not hmac.compare_digest(esperada, partes.get('v1', '')):
+    if not assinatura_valida(corpo, request.headers.get('WazaPay-Signature', ''), os.environ['WAZAPAY_WEBHOOK_SECRET']):
         abort(400)
 
     evento = json.loads(corpo)
+    if not registar_evento(evento['id']):            # inserção única: False = repetido
+        return '', 200
     if evento['eventType'] == 'payment.succeeded':
         order_id = evento['data']['metadata'].get('orderId')
         # confira evento['data']['amount'] e marque a encomenda paga
@@ -202,6 +207,7 @@ echo $sub['signingSecret']; // whsec_… — guarde-o já`,
       />
 
       <H2>Eventos</H2>
+      <P>O corpo de cada evento, com exemplos, está na <Link to="/docs/eventos">Lista de eventos</Link>.</P>
       <Table head={['Evento', 'Quando']} rows={EVENTS.map(([e, w]) => [<C>{e}</C>, w])} />
 
       <H2>Verificar a assinatura sem SDK</H2>
@@ -211,15 +217,7 @@ echo $sub['signingSecret']; // whsec_… — guarde-o já`,
       </P>
       <Code
         tabs={{
-          node: `import { createHmac, timingSafeEqual } from 'node:crypto';
-
-function verificar(corpoCru, cabecalho, segredo) {
-  const partes = Object.fromEntries(cabecalho.split(',').map((p) => p.split('=')));
-  const esperada = createHmac('sha256', segredo).update(\`\${partes.t}.\`).update(corpoCru).digest('hex');
-  const recente = Math.abs(Date.now() / 1000 - Number(partes.t)) <= 300;
-  return recente && esperada.length === partes.v1?.length &&
-    timingSafeEqual(Buffer.from(esperada), Buffer.from(partes.v1));
-}`,
+          node: nodeVerificar,
           php: `function wazapay_verificar(string $corpoCru, string $cabecalho, string $segredo): bool
 {
     parse_str(str_replace(',', '&', $cabecalho), $partes);
@@ -228,25 +226,40 @@ function verificar(corpoCru, cabecalho, segredo) {
     return ctype_digit($t) && abs(time() - (int) $t) <= 300
         && hash_equals($esperada, $partes['v1'] ?? '');
 }`,
-          python: `import hashlib, hmac, time
-
-def verificar(corpo_cru: bytes, cabecalho: str, segredo: str) -> bool:
-    partes = dict(p.split('=', 1) for p in cabecalho.split(',') if '=' in p)
-    t = partes.get('t', '')
-    esperada = hmac.new(segredo.encode(), f'{t}.'.encode() + corpo_cru, hashlib.sha256).hexdigest()
-    return t.isdigit() and abs(time.time() - int(t)) <= 300 and hmac.compare_digest(esperada, partes.get('v1', ''))`,
+          python: pyVerificar,
+          go: goWebhook,
         }}
       />
+      <P>
+        Os exemplos em Node.js, Python e Go são os ficheiros da pasta <C>examples</C> do portal, com testes automáticos sobre a mesma assinatura de
+        referência, que o SDK oficial também aceita. O de PHP segue o mesmo algoritmo.
+      </P>
+      <P>
+        Cada aviso leva também o cabeçalho antigo <C>X-WazaPay-Signature: sha256=…</C>, sem carimbo de tempo. Não o use: não protege contra o reenvio de um
+        aviso capturado.
+      </P>
       <Callout kind="warn" title="O corpo cru, não o JSON">
         A assinatura é sobre os bytes que chegaram. Se o seu framework já transformou o corpo em JSON (<C>express.json()</C>, <C>request.json</C>), voltar a
         serializá-lo dá outros bytes e a verificação falha. Em Express use <C>express.raw()</C> nesta rota; em Next.js, <C>await req.text()</C>; em Laravel,{' '}
         <C>$request-&gt;getContent()</C>.
       </Callout>
 
+      <H2>Tratar cada evento uma vez</H2>
+      <P>
+        O mesmo evento pode chegar duas vezes, e as duas entregas podem correr ao mesmo tempo. «Ver se já tratei, depois tratar» não chega: as duas lêem
+        «ainda não». A decisão tem de ser uma operação atómica: uma inserção com restrição única, na mesma transacção que marca a encomenda.
+      </P>
+      <Code lang="node" title="dedup.mjs">{nodeDedup}</Code>
+      <P>
+        Se o tratamento falhar, a transacção desfaz a inserção, o seu servidor responde <C>500</C> e a WazaPay repete a entrega. Torne também o efeito
+        seguro por si: <C>UPDATE … WHERE estado = 'por_pagar'</C> não paga uma encomenda duas vezes.
+      </P>
+
       <H2>Entregas e repetições</H2>
       <P>
-        Uma resposta <C>2xx</C> é uma entrega. Qualquer outra coisa — erro, sem resposta em 5 segundos — faz a WazaPay repetir: ao fim de 1 minuto, 5 minutos,
-        30 minutos, 2 horas, 6 horas, 12 horas e 24 horas (8 tentativas). Depois disso a entrega fica como falhada no painel, onde a pode repetir.
+        Uma resposta <C>2xx</C> é uma entrega. Qualquer outra coisa (erro, redireccionamento, sem resposta em 5 segundos) faz a WazaPay repetir: ao fim de 1 minuto, 5 minutos,
+        30 minutos, 2 horas, 6 horas, 12 horas e 24 horas (8 tentativas). Depois disso a entrega fica como falhada no painel, onde a pode repetir. Mais em{' '}
+        <Link to="/docs/entregas">Entregas e diagnóstico</Link>.
       </P>
       <H3>Boas práticas</H3>
       <ul className="dx-list">
@@ -266,7 +279,7 @@ def verificar(corpo_cru: bytes, cabecalho: str, segredo: str) -> bool:
         </li>
       </ul>
 
-      <Next to="/docs/reembolsos">Reembolsos</Next>
+      <Next to="/docs/eventos">Lista de eventos</Next>
       <P>
         Integra com WooCommerce? O <Link to="/docs/bibliotecas#woocommerce">plugin</Link> já faz tudo isto.
       </P>

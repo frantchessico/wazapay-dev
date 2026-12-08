@@ -76,7 +76,7 @@ export default function Checkout() {
           curl: `curl ${API}/ledger/v1/checkouts \\
   -H "Authorization: Bearer $WAZAPAY_SECRET_KEY" \\
   -H "Content-Type: application/json" \\
-  -H "Idempotency-Key: encomenda-1001" \\
+  -H "Idempotency-Key: 7f3c1a52-9d0e-4b6a-8c21-5e4f0a9b7d13" \\
   -d '{
     "title": "Encomenda #1001",
     "description": "2 camisolas, tamanho M",
@@ -90,7 +90,7 @@ export default function Checkout() {
   amount: Money.fromString('300.00'),
   redirectUrl: 'https://a-sua-loja.co.mz/encomendas/1001',
   metadata: { orderId: '1001' },
-  idempotencyKey: 'encomenda-1001',
+  idempotencyKey: '7f3c1a52-9d0e-4b6a-8c21-5e4f0a9b7d13',
 });
 res.redirect(303, checkout.hostedUrl);`,
           php: `$checkout = $wazapay->checkouts->create([
@@ -99,7 +99,7 @@ res.redirect(303, checkout.hostedUrl);`,
     'amount' => WazaPay\\Money::fromString('300.00'),
     'redirectUrl' => 'https://a-sua-loja.co.mz/encomendas/1001',
     'metadata' => ['orderId' => '1001'],
-    'idempotencyKey' => 'encomenda-1001',
+    'idempotencyKey' => '7f3c1a52-9d0e-4b6a-8c21-5e4f0a9b7d13',
 ]);
 header('Location: ' . $checkout['hostedUrl'], true, 303);`,
         }}
