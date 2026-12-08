@@ -13,6 +13,24 @@ Cada secção tem a versão mais recente primeiro. Tipos de entrada: **Adicionad
 
 ## API v1
 
+### 1.6 — 2026-12-08
+
+- **Adicionado** — planos de subscrição pela API, com a chave do negócio:
+  `POST`, `GET` (com filtros `status`, `currency`, `interval` e páginas por
+  `cursor`), `GET /{id}`, `PATCH /{id}`, `POST /{id}/archive` (ou `DELETE`) e
+  `GET /{id}/versions` em `/ledger/v1/subscription-plans`. São os mesmos
+  planos do painel.
+- **Adicionado** — ciclo diário (`interval: day`) e ciclo «a cada N»
+  (`intervalCount`: `week` × 2 = de duas em duas semanas; um ciclo não passa
+  de um ano). Os planos e as subscrições passam a trazer `intervalCount`.
+- **Adicionado** — `metadata` e `idempotencyKey` nos planos criados pela API, e
+  o histórico das condições de cada plano (`/versions`): quem mudou o quê e
+  quando.
+- **Alterado** — arquivar um plano pela API não exige cancelar quem já
+  assinou: o plano deixa de aceitar subscrições novas e as existentes
+  continuam. (A rota do painel, `DELETE /v1/merchants/{merchantId}/plans/{id}`,
+  mantém a regra antiga: `409 PLAN_HAS_SUBSCRIBERS`.)
+
 ### 1.5 — 2026-10-12
 
 - **Alterado** — com uma chave `sk_`, cobrar já não pede ids internos:

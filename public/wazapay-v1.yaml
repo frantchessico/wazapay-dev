@@ -51,7 +51,7 @@ openapi: 3.1.0
 
 info:
   title: WazaPay API
-  version: '1.5'
+  version: '1.6'
   summary: Receber pagamentos em Moçambique com um só integrador.
   description: |
     ## O mínimo para cobrar (1.5)
@@ -1183,7 +1183,8 @@ components:
         description: { type: string }
         amount: { $ref: '#/components/schemas/Money' }
         yearlyAmount: { $ref: '#/components/schemas/Money' }
-        interval: { type: string, enum: [week, month, quarter, year] }
+        interval: { type: string, enum: [day, week, month, quarter, year] }
+        intervalCount: { type: integer, description: O ciclo é a cada N intervalos. }
         trialDays: { type: integer }
         endAfter: { type: [integer, 'null'], description: Número de cobranças, ou null sem fim. }
         retry: { type: string, enum: ['3x7', '1x1', none] }
@@ -1209,7 +1210,7 @@ components:
         productId: { type: string }
         amountMinor: { type: integer, description: Obrigatório na criação. Unidades menores. }
         yearlyMinor: { type: [integer, 'null'] }
-        interval: { type: string, enum: [week, month, quarter, year] }
+        interval: { type: string, enum: [day, week, month, quarter, year] }
         trialDays: { type: [integer, 'null'], minimum: 0, maximum: 90 }
         endAfter: { type: [integer, 'null'], minimum: 0, maximum: 1000 }
         retry: { type: string, enum: ['3x7', '1x1', none] }
@@ -1220,6 +1221,70 @@ components:
           oneOf:
             - { type: array, items: { type: string }, maxItems: 20 }
             - { type: string, description: Uma por linha. }
+
+    SubscriptionPlan:
+      type: object
+      description: Um plano de subscrição do negócio. Os mesmos planos aparecem no painel.
+      properties:
+        id: { type: string, format: uuid }
+        object: { type: string, enum: [subscription_plan] }
+        merchantId: { type: string, format: uuid }
+        kind: { type: string, enum: [normal, saas] }
+        name: { type: string }
+        description: { type: string }
+        amount: { $ref: '#/components/schemas/Money' }
+        currency: { type: string, example: MZN }
+        interval: { type: string, enum: [day, week, month, quarter, year] }
+        intervalCount: { type: integer, minimum: 1, description: 'O ciclo é a cada N intervalos (`week` × 2 = de duas em duas semanas).' }
+        trialPeriodDays: { type: integer, minimum: 0, maximum: 90 }
+        cycles: { type: [integer, 'null'], description: Número de cobranças até a subscrição acabar, ou null sem fim. }
+        status: { type: string, enum: [active, archived] }
+        metadata: { type: object, additionalProperties: true }
+        version: { type: integer, description: Sobe a cada alteração. }
+        subscribePath: { type: [string, 'null'], description: O caminho da página de assinatura em pay.wazapay.co.mz, ou null num plano arquivado. }
+        archivedAt: { type: [string, 'null'], format: date-time }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    SubscriptionPlanInput:
+      type: object
+      description: Na criação, `name` e o valor (`amount` ou `amountMinorUnits`) são obrigatórios. Num PATCH, só os campos enviados mudam.
+      properties:
+        name: { type: string, minLength: 2, maxLength: 80 }
+        description: { type: string, maxLength: 300 }
+        amount:
+          description: Texto com até duas casas, ou o objecto de dinheiro. Com IVA incluído, ao cêntimo.
+          oneOf:
+            - { type: string, pattern: '^\d{1,12}(\.\d{1,2})?$', example: '150.00' }
+            - { $ref: '#/components/schemas/Money' }
+        amountMinorUnits: { type: integer, minimum: 100, description: 'Em vez de `amount`. 150.00 MZN = 1500000.' }
+        currency: { type: string, example: MZN, description: Tem de ser a moeda da conta do negócio. Não muda depois. }
+        interval: { type: string, enum: [day, week, month, quarter, year], default: month }
+        intervalCount: { type: integer, minimum: 1, maximum: 365, default: 1 }
+        trialPeriodDays: { type: [integer, 'null'], minimum: 0, maximum: 90 }
+        cycles: { type: [integer, 'null'], minimum: 1, maximum: 1000, description: null = sem fim. }
+        metadata:
+          type: [object, 'null']
+          description: Até 20 chaves (até 40 caracteres); valores texto (até 500), número ou booleano. Substitui a metadata inteira.
+          additionalProperties: true
+        idempotencyKey: { type: string, maxLength: 120, description: Só na criação. }
+
+    SubscriptionPlanVersion:
+      type: object
+      properties:
+        version: { type: integer }
+        action: { type: string, enum: [created, updated, archived] }
+        name: { type: string }
+        description: { type: string }
+        amount: { $ref: '#/components/schemas/Money' }
+        currency: { type: string }
+        interval: { type: string, enum: [day, week, month, quarter, year] }
+        intervalCount: { type: integer }
+        trialPeriodDays: { type: integer }
+        cycles: { type: [integer, 'null'] }
+        metadata: { type: object, additionalProperties: true }
+        changedBy: { type: string, description: '`key:<id da chave>`, `client:<id da pessoa>` ou `system`.' }
+        createdAt: { type: string, format: date-time }
 
     BillingSettings:
       type: object
@@ -1604,6 +1669,15 @@ components:
               cancelUrl: { type: string, format: uri }
 
   responses:
+    SubscriptionPlanOk:
+      description: O plano.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success: { type: boolean }
+              data: { $ref: '#/components/schemas/SubscriptionPlan' }
     SubscriptionCheckoutCreated:
       description: A sessão.
       content:
@@ -5284,6 +5358,208 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: '`FORBIDDEN`, `INSUFFICIENT_SCOPE` ou `INSUFFICIENT_ROLE`.' }
         '404': { description: '`PLAN_NOT_FOUND` (o plano não é deste negócio).' }
+
+  /ledger/v1/subscription-plans:
+    post:
+      tags: [Faturação]
+      summary: Criar um plano de subscrição
+      description: |
+        Um plano diz quanto se cobra e de quanto em quanto tempo. O negócio é o
+        da chave: não há `merchantId` no corpo. O plano cobra na moeda da conta
+        do negócio (MZN); `currency` só serve para conferir.
+
+        O valor vai como texto com até duas casas (`"150.00"`) ou em unidades
+        mínimas inteiras (`amountMinorUnits`, 150.00 MZN = 1500000). Um número
+        com casas decimais é recusado.
+
+        O ciclo é `interval` × `intervalCount`: `week` × 2 cobra de duas em duas
+        semanas. Um ciclo não passa de um ano (dia ≤ 365, semana ≤ 52, mês ≤ 12,
+        trimestre ≤ 4, ano = 1). Num ciclo com menos de 8 dias uma cobrança
+        falhada não se repete.
+
+        Com `idempotencyKey`, repetir o pedido devolve o mesmo plano; a mesma
+        chave com outras condições responde `409 IDEMPOTENCY_KEY_REUSED`.
+      security:
+        - apiKey: [payments:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/SubscriptionPlanInput'
+                - type: object
+                  required: [name]
+            examples:
+              mensal:
+                summary: Mensal, com 7 dias grátis
+                value: { name: Ginásio mensal, amount: '1500.00', currency: MZN, interval: month, trialPeriodDays: 7, metadata: { ref: plano-42 }, idempotencyKey: 5f0c1c9e-3a0b-4f6e-9a55-2f1d7c1b8e10 }
+              quinzenal:
+                summary: De duas em duas semanas, 12 cobranças
+                value: { name: Cabaz quinzenal, amountMinorUnits: 8500000, interval: week, intervalCount: 2, cycles: 12 }
+      responses:
+        '201':
+          description: Criado.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: '#/components/schemas/SubscriptionPlan' }
+        '400': { description: '`MERCHANT_ID_REQUIRED` (sem chave do negócio) ou `VALIDATION_ERROR` (nome, valor, moeda, ciclo, dias grátis, ciclos ou metadata inválidos).' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: '`INSUFFICIENT_SCOPE`.' }
+        '409': { description: '`IDEMPOTENCY_KEY_REUSED`: a chave já criou um plano com outras condições.' }
+        '503': { description: '`BILLING_NOT_CONFIGURED`.' }
+    get:
+      tags: [Faturação]
+      summary: Listar os planos de subscrição
+      description: |
+        Só os planos do negócio da chave, os mais recentes primeiro. Por
+        omissão vêm os activos; `status=archived` ou `status=all` mostra os
+        arquivados. Para a página seguinte, envie o `nextCursor` em `cursor`;
+        `nextCursor: null` é a última página.
+      security:
+        - apiKey: [payments:read]
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [active, archived, all], default: active } }
+        - { name: currency, in: query, schema: { type: string, example: MZN } }
+        - { name: interval, in: query, schema: { type: string, enum: [day, week, month, quarter, year] } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+        - { name: cursor, in: query, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/SubscriptionPlan' }
+                      nextCursor: { type: [string, 'null'] }
+        '400': { description: '`MERCHANT_ID_REQUIRED` ou `VALIDATION_ERROR` (filtro, `limit` ou `cursor` inválidos).' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: '`INSUFFICIENT_SCOPE`.' }
+
+  /ledger/v1/subscription-plans/{id}:
+    get:
+      tags: [Faturação]
+      summary: Consultar um plano de subscrição
+      description: Devolve também os arquivados. O plano de outro negócio responde 404, como se não existisse.
+      security:
+        - apiKey: [payments:read]
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200': { $ref: '#/components/responses/SubscriptionPlanOk' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: '`INSUFFICIENT_SCOPE`.' }
+        '404': { description: '`PLAN_NOT_FOUND`.' }
+    patch:
+      tags: [Faturação]
+      summary: Alterar um plano de subscrição
+      description: |
+        Só os campos enviados mudam.
+
+        **Preço.** O valor novo vale de imediato para as subscrições novas e,
+        para as que já existem, a partir do período seguinte. As cobranças e
+        faturas já emitidas guardam o valor delas e não mudam. As condições
+        anteriores ficam em `/versions`. Se o valor novo passar do que o
+        cliente autorizou, a cobrança seguinte vai-lhe por link para ele
+        aprovar.
+
+        **Ciclo.** `interval` e `intervalCount` só mudam enquanto o plano não
+        tiver subscrições (`409 PLAN_CYCLE_LOCKED`): crie um plano novo.
+
+        **Moeda.** Não muda. Um plano arquivado não se altera (`409 PLAN_ARCHIVED`).
+      security:
+        - apiKey: [payments:write]
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SubscriptionPlanInput' }
+      responses:
+        '200': { $ref: '#/components/responses/SubscriptionPlanOk' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: '`INSUFFICIENT_SCOPE`.' }
+        '404': { description: '`PLAN_NOT_FOUND`.' }
+        '409': { description: '`PLAN_ARCHIVED` ou `PLAN_CYCLE_LOCKED`.' }
+    delete:
+      tags: [Faturação]
+      summary: Arquivar um plano de subscrição
+      description: O mesmo que `POST /ledger/v1/subscription-plans/{id}/archive`. Nada se apaga.
+      security:
+        - apiKey: [payments:write]
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200': { $ref: '#/components/responses/SubscriptionPlanOk' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: '`INSUFFICIENT_SCOPE`.' }
+        '404': { description: '`PLAN_NOT_FOUND`.' }
+
+  /ledger/v1/subscription-plans/{id}/archive:
+    post:
+      tags: [Faturação]
+      summary: Arquivar um plano de subscrição
+      description: |
+        O plano deixa de aceitar subscrições novas (a página de assinatura e
+        as sessões respondem `PLAN_NOT_FOUND`). As subscrições que já existem
+        continuam a ser cobradas, e as cobranças, faturas e o histórico ficam
+        como estão. Arquivar um plano já arquivado devolve-o sem mudar nada.
+        Não há desarquivar: crie um plano novo.
+      security:
+        - apiKey: [payments:write]
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200': { $ref: '#/components/responses/SubscriptionPlanOk' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: '`INSUFFICIENT_SCOPE`.' }
+        '404': { description: '`PLAN_NOT_FOUND`.' }
+
+  /ledger/v1/subscription-plans/{id}/versions:
+    get:
+      tags: [Faturação]
+      summary: Histórico das condições de um plano
+      description: |
+        Uma linha por criação, alteração e arquivamento, da mais antiga à mais
+        recente, com as condições que passaram a valer e quem as mudou
+        (`key:<id da chave>` ou `client:<id da pessoa>`). O histórico não se
+        altera nem se apaga.
+      security:
+        - apiKey: [payments:read]
+      parameters:
+        - $ref: '#/components/parameters/IdPath'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/SubscriptionPlanVersion' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: '`INSUFFICIENT_SCOPE`.' }
+        '404': { description: '`PLAN_NOT_FOUND`.' }
 
   /ledger/v1/subscription-checkouts:
     post:

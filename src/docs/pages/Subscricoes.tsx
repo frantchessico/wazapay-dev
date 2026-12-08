@@ -11,11 +11,26 @@ export default function Subscricoes() {
       </Lead>
 
       <Steps>
-        <Step title="Criar o plano no painel">
+        <Step title="Criar o plano">
           <P>
-            Em <a href={`${PANEL}/subscricoes`}>Subscrições</a>, crie o plano: nome, preço mensal (e anual, se quiser) e dias grátis. O <C>id</C> do plano aparece
+            No painel, em <a href={`${PANEL}/subscricoes`}>Subscrições</a>: nome, preço mensal (e anual, se quiser) e dias grátis. O <C>id</C> do plano aparece
             em <a href={`${PANEL}/programadores/saas`}>Programadores › Subscrições na sua app</a>, onde também pode experimentar uma sessão sem código.
           </P>
+          <P>
+            Ou pela API, com a chave <C>sk_</C> do negócio. São os mesmos planos: o que cria aqui aparece no painel.
+          </P>
+          <Code lang="curl">{`curl -X POST ${API}/ledger/v1/subscription-plans \\
+  -H "Authorization: Bearer $WAZAPAY_SECRET_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "name": "Ginásio mensal",
+    "amount": "1500.00",
+    "currency": "MZN",
+    "interval": "month",
+    "trialPeriodDays": 7,
+    "metadata": { "ref": "plano-42" },
+    "idempotencyKey": "5f0c1c9e-3a0b-4f6e-9a55-2f1d7c1b8e10"
+  }'`}</Code>
         </Step>
 
         <Step title="Abrir a sessão de assinatura">
@@ -153,6 +168,30 @@ header('Location: ' . $portal['portalUrl'], true, 303);`,
           [<C>GET /ledger/v1/subscriptions?customerRef=utilizador_42</C>, 'As subscrições de um cliente da sua app.'],
           [<C>GET /ledger/v1/subscriptions/{'{id}'}</C>, 'Uma subscrição.'],
           [<C>POST /ledger/v1/subscriptions/{'{id}'}/cancel</C>, <>Cancelar. Também <C>pause</C>, <C>resume</C> e <C>change-plan</C>.</>],
+        ]}
+      />
+      <H2>Planos pela API</H2>
+      <Table
+        head={['Pedido', 'Para quê']}
+        rows={[
+          [<C>POST /ledger/v1/subscription-plans</C>, 'Criar um plano.'],
+          [<C>GET /ledger/v1/subscription-plans</C>, <>Listar. Filtros <C>status</C> (<C>active</C>, <C>archived</C>, <C>all</C>), <C>currency</C> e <C>interval</C>; páginas com <C>limit</C> e <C>cursor</C>.</>],
+          [<C>GET /ledger/v1/subscription-plans/{'{id}'}</C>, 'Um plano, arquivado ou não.'],
+          [<C>PATCH /ledger/v1/subscription-plans/{'{id}'}</C>, 'Mudar o nome, a descrição, o preço, os dias grátis, o número de cobranças ou a metadata.'],
+          [<C>POST /ledger/v1/subscription-plans/{'{id}'}/archive</C>, 'Arquivar.'],
+          [<C>GET /ledger/v1/subscription-plans/{'{id}'}/versions</C>, 'O histórico das condições: o que mudou, quando e quem mudou.'],
+        ]}
+      />
+      <Table
+        head={['Regra', 'O que acontece']}
+        rows={[
+          ['Valor', <>Em texto com até duas casas (<C>"1500.00"</C>) ou em <C>amountMinorUnits</C> inteiro (1500.00 MZN = 15000000). Um número com casas decimais é recusado. Com IVA incluído.</>],
+          ['Ciclo', <><C>interval</C> (<C>day</C>, <C>week</C>, <C>month</C>, <C>quarter</C>, <C>year</C>) × <C>intervalCount</C>: <C>week</C> × 2 cobra de duas em duas semanas. Um ciclo não passa de um ano.</>],
+          ['Número de cobranças', <><C>cycles</C>: a subscrição acaba depois de N cobranças. <C>null</C> = sem fim.</>],
+          ['Mudar o preço', 'Vale de imediato para as subscrições novas e, para as que já existem, a partir do período seguinte. As cobranças e faturas já emitidas não mudam, e as condições anteriores ficam no histórico.'],
+          ['Mudar o ciclo', <>Só enquanto o plano não tiver subscrições (<C>409 PLAN_CYCLE_LOCKED</C>). Depois disso, crie um plano novo.</>],
+          ['Arquivar', <>O plano deixa de aceitar subscrições novas; as que existem continuam a ser cobradas. Não se desarquiva, e um plano arquivado já não se altera (<C>409 PLAN_ARCHIVED</C>).</>],
+          ['De outro negócio', <>O plano de outro negócio responde <C>404 PLAN_NOT_FOUND</C>, como se não existisse.</>],
         ]}
       />
       <H2>Como o cliente paga</H2>
