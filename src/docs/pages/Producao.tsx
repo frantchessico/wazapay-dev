@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { C, Callout, H1, H2, Lead, Next, P, PANEL } from '../kit'
 
 const CHECK: Array<[string, React.ReactNode]> = [
-  ['O negócio está verificado', <>No painel, a empresa aparece como aprovada. Até lá as chaves <C>sk_live_</C> não abrem.</>],
+  ['O negócio está activo', <>No painel, o negócio aparece como aprovado. Um negócio suspenso não abre as chaves <C>sk_live_</C>.</>],
   ['Chave real no servidor', <>Crie a <C>sk_live_</C> com o modo de teste desligado e ponha-a na variável de ambiente de produção. Nunca no código nem no browser.</>],
   ['Webhook real', <>Crie o endereço de produção com o modo de teste desligado (os webhooks de teste não recebem eventos reais) e use o segredo <C>whsec_</C> dele.</>],
   ['A encomenda só se dá por paga com o webhook', <>Nunca pelo regresso ao <C>redirectUrl</C> nem pelo <C>onPaid</C> do botão.</>],

@@ -129,8 +129,8 @@ $checkout = $wazapay->checkouts->create([
 
       <H2>O que precisa</H2>
       <P>
-        Uma conta de negócio no painel <a href={PANEL}>WazaPay Negócios</a> (entra com o número de telemóvel). As chaves de teste existem logo, sem esperar pela
-        verificação do negócio; as reais (<C>sk_live_</C>) ficam activas quando o negócio for verificado.
+        Um negócio aprovado pela WazaPay: uma loja pessoal, pedida na app WazaPay, ou uma conta empresarial, aberta no painel{' '}
+        <a href={PANEL}>WazaPay Negócios</a> (entra com o número de telemóvel). As chaves de teste e as reais (<C>sk_live_</C>) emitem-se depois da aprovação.
       </P>
       <Callout title="Endereço da API">
         Todos os pedidos vão para <C>{API}</C>. É a chave que escolhe o modo: <C>sk_test_</C> trabalha numa área de teste separada, onde nenhum dinheiro se move;{' '}

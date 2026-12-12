@@ -13,6 +13,24 @@ Cada secção tem a versão mais recente primeiro. Tipos de entrada: **Adicionad
 
 ## API v1
 
+### 1.12 — 2026-12-13
+
+- **Retirado** — `POST /merchants/v1/merchants` responde
+  `410 merchant_create_retired` e não cria nada. Substituto: um negócio nasce
+  como **loja pessoal** (quem vende em nome próprio, pedida na app WazaPay em
+  Perfil → Receber pagamentos como loja) ou como **conta empresarial** (Lda,
+  SA, EI, sociedade unipessoal, associação, aberta no painel Negócios), as
+  duas aprovadas pela WazaPay. A retirada foi imediata, por decisão da
+  WazaPay, sem o aviso prévio de 180 dias da política de versões: a rota
+  criava negócios fora das regras de abertura.
+- **Alterado** — as chaves de teste deixam de existir antes da aprovação: as
+  `sk_test_` e as `sk_live_` emitem-se depois de o negócio ser aprovado, com
+  as contas `operating` (real e de teste) já criadas. Os negócios que já
+  existem ficam como estão.
+- **Adicionado** — na referência, `GET /merchants/v1/me` (os seus negócios e o
+  seu papel em cada um) e `GET /merchants/v1/merchants/{merchantId}/accounts`
+  (as contas do negócio, com `accountId` e `testAccountId`).
+
 ### 1.11 — 2026-12-08
 
 - **Adicionado** — `lifecycleStatus` em cada reembolso: `requires_approval`,

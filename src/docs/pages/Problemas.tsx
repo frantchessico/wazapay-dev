@@ -13,7 +13,7 @@ export default function Problemas() {
         rows={[
           [<C>401 invalid_api_key</C>, 'A chave está mal copiada, foi revogada, ou o período de uma rotação acabou.', <>Confira o cabeçalho <C>Authorization: Bearer sk_…</C> e a chave no <a href={`${PANEL}/programadores`}>painel</a>.</>],
           [<C>401 missing_token</C>, <>Falta o cabeçalho <C>Authorization</C>.</>, 'Alguns proxies retiram-no: confirme que chega à saída do seu servidor.'],
-          [<C>403 merchant_inactive</C>, <>Uma chave <C>sk_live_</C> num negócio ainda não verificado.</>, <>Use <C>sk_test_</C> até o negócio estar aprovado.</>],
+          [<C>403 merchant_inactive</C>, <>Uma chave <C>sk_live_</C> num negócio que não está activo (por aprovar ou suspenso).</>, <>Use <C>sk_test_</C> enquanto o negócio não estiver activo.</>],
           [<C>403 INSUFFICIENT_SCOPE</C>, 'A chave não tem o escopo que a operação exige.', <>Uma <C>pk_</C> não escreve. Ver <Link to="/docs/autenticacao#escopos">Escopos</Link>.</>],
           [<><C>404</C> num objecto que existe</>, 'Foi criado no outro modo.', 'Um checkout de teste não existe para uma chave real, e vice-versa.'],
           [<C>409 MERCHANT_ACCOUNT_NOT_READY</C>, 'A conta de teste ainda está a ser criada.', 'Repita passado um minuto.'],
@@ -44,8 +44,8 @@ export default function Problemas() {
       <dl className="wd-faq">
         <dt>Preciso de um SDK?</dt>
         <dd>Não. A API é HTTP com JSON. Há SDKs oficiais para Node.js e PHP; para as outras linguagens há guias com a biblioteca padrão.</dd>
-        <dt>Posso testar sem o negócio estar verificado?</dt>
-        <dd>Sim. As chaves <C>sk_test_</C> funcionam logo que regista o negócio, e nenhum dinheiro se move.</dd>
+        <dt>Posso testar antes de o negócio ser aprovado?</dt>
+        <dd>Não. As chaves, de teste e reais, emitem-se depois da aprovação. Com o negócio aprovado, as <C>sk_test_</C> deixam-no testar tudo sem mover dinheiro.</dd>
         <dt>O código muda entre teste e produção?</dt>
         <dd>Não. Mudam a chave e o segredo do webhook. Ver <Link to="/docs/producao">Ir para produção</Link>.</dd>
         <dt>Como sei que um pagamento entrou?</dt>

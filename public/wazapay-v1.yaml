@@ -51,7 +51,7 @@ openapi: 3.1.0
 
 info:
   title: WazaPay API
-  version: '1.11'
+  version: '1.12'
   summary: Receber pagamentos em Moçambique com um só integrador.
   description: |
     ## O mínimo para cobrar (1.5)
@@ -132,8 +132,11 @@ info:
     não numa coluna: não há consulta que alcance os dois, e apagar o que é de
     teste não toca em contabilidade real.
 
-    Um negócio acabado de registar consegue usar `sk_test_` **de imediato**. As
-    chaves `live` só funcionam depois de o negócio ser verificado.
+    As chaves, de teste e `live`, emitem-se depois de o negócio ser aprovado.
+    Um negócio nasce por uma de duas portas, as duas com aprovação da WazaPay: a
+    **loja pessoal** (quem vende em nome próprio), pedida na app WazaPay, ou a
+    **conta empresarial**, aberta no painel Negócios. Não se cria negócio pela
+    API (`POST /merchants/v1/merchants` responde `410`).
 
     ## Idempotência
 
@@ -7346,43 +7349,105 @@ paths:
   # ==========================================================================
   # Negócio — JWT de pessoa, não chave de API
   # ==========================================================================
-  /merchants/v1/merchants:
-    post:
+  /merchants/v1/me:
+    get:
       tags: [Negócio]
-      summary: Registar um negócio
+      summary: Os meus negócios
       security:
         - userJwt: []
       description: |
-        Quem cria fica `owner`, na mesma transacção. O negócio nasce `pending`:
-        pode usar chaves `test` de imediato, e chaves `live` depois de
-        verificado.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [merchantCode, legalName, category]
-              properties:
-                merchantCode: { type: string }
-                legalName: { type: string }
-                tradingName: { type: string }
-                category: { type: string }
-                mcc: { type: string }
-                taxId: { type: string }
+        Os negócios de que a pessoa faz parte, com o `id`, o `status` e o papel
+        (`role`) dela em cada um. É daqui que sai o `merchantId` das rotas
+        seguintes.
       responses:
-        '201': { description: Criado. }
-        '409': { description: '`merchant_code_taken`.' }
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      merchants:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id: { type: string, format: uuid }
+                            merchantCode: { type: string }
+                            name: { type: string }
+                            legalName: { type: string }
+                            status: { type: string, enum: [pending, active, suspended, closed] }
+                            role: { type: string, enum: [owner, admin, developer, viewer, finance, approver, cashier] }
+
+  /merchants/v1/merchants:
+    post:
+      tags: [Negócio]
+      summary: Registar um negócio (retirada)
+      deprecated: true
+      security:
+        - userJwt: []
+      description: |
+        **Retirada a 2026-12-13.** Responde sempre `410
+        merchant_create_retired` e não cria nada. Um negócio nasce por uma de
+        duas portas, as duas aprovadas pela WazaPay: a **loja pessoal** (quem
+        vende em nome próprio), pedida na app WazaPay em Perfil → Receber
+        pagamentos como loja, ou a **conta empresarial** (Lda, SA, EI,
+        sociedade unipessoal, associação), aberta no painel Negócios. Depois
+        da aprovação, o negócio aparece em `GET /merchants/v1/me`.
+      responses:
+        '410': { description: '`merchant_create_retired`.' }
 
   /merchants/v1/merchants/{merchantId}/accounts:
+    get:
+      tags: [Negócio]
+      summary: Listar as contas
+      security:
+        - userJwt: []
+      description: |
+        Cada lugar traz a conta real (`accountId`) e a de sandbox
+        (`testAccountId`); qualquer uma pode faltar enquanto não existir.
+      parameters:
+        - name: merchantId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string, format: uuid }
+                        merchantId: { type: string, format: uuid }
+                        accountId: { type: string, format: uuid }
+                        testAccountId: { type: string, format: uuid }
+                        purpose: { type: string, enum: [operating, settlement, reserve] }
+                        currency: { type: string }
+                        createdAt: { type: string, format: date-time }
+        '403': { $ref: '#/components/responses/Forbidden' }
     post:
       tags: [Negócio]
       summary: Provisionar uma conta
       security:
         - userJwt: []
       description: |
-        `operating`, `settlement` e `reserve` coexistem na mesma moeda. Use
-        `mode: test` para a conta de sandbox — é o mesmo lugar com outra conta.
+        A conta `operating` em MZN, real e de teste, já é criada quando o
+        negócio é aprovado; esta rota abre as outras (`settlement`, `reserve`)
+        e a de teste que tenha ficado por criar. `operating`, `settlement` e
+        `reserve` coexistem na mesma moeda. Use `mode: test` para a conta de
+        sandbox — é o mesmo lugar com outra conta.
 
         Idempotente: repetir devolve a mesma conta.
       parameters:

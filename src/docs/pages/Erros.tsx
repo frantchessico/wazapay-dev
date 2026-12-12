@@ -58,7 +58,7 @@ export default function Erros() {
         rows={[
           ['401', <C>missing_token</C>, <>O pedido chegou sem <C>Authorization</C>.</>, <>Envie <C>Authorization: Bearer sk_…</C>.</>],
           ['401', <C>invalid_api_key</C>, 'A chave não existe, está mal copiada ou foi revogada.', 'Confira a chave no painel; crie outra se foi revogada.'],
-          ['403', <C>merchant_inactive</C>, <>Uma chave <C>live</C> num negócio que ainda não está verificado.</>, <>Use <C>sk_test_</C> até à aprovação.</>],
+          ['403', <C>merchant_inactive</C>, <>Uma chave <C>live</C> num negócio que não está activo (por aprovar ou suspenso).</>, <>Use <C>sk_test_</C> enquanto o negócio não estiver activo.</>],
           ['403', <C>INSUFFICIENT_SCOPE</C>, <>A chave não tem o escopo da operação; a <C>message</C> diz qual.</>, <>Use a chave secreta. Uma <C>pk_</C> só lê.</>],
           ['403', <C>FORBIDDEN</C>, 'O objecto é de outro negócio.', 'Use a chave do negócio certo.'],
           ['403', <C>USER_CONTEXT_REQUIRED</C>, 'A operação é de uma pessoa da equipa (por exemplo, levantar).', 'Faça-a no painel.'],

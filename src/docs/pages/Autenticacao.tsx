@@ -27,7 +27,7 @@ export default function Autenticacao() {
         A publicável é feita para lá estar: chega sem os escopos de escrita, e por isso não move dinheiro nem lê saldos mesmo que seja copiada.
       </Callout>
       <P>
-        Um negócio acabado de registar usa <C>sk_test_</C> de imediato; as chaves <C>live</C> só funcionam depois de o negócio ser verificado. Ver{' '}
+        As chaves, de teste e <C>live</C>, emitem-se depois de o negócio ser aprovado. Ver{' '}
         <Link to="/docs/testes">Modo de teste</Link>.
       </P>
 
@@ -53,7 +53,10 @@ export default function Autenticacao() {
 
       <H2>Obter uma chave</H2>
       <ol className="dx-list">
-        <li>Registe o negócio no <a href={PANEL}>painel</a>. As chaves de teste funcionam logo.</li>
+        <li>
+          Tenha um negócio aprovado: a <strong>loja pessoal</strong>, pedida na app WazaPay (Perfil › Receber pagamentos como loja), ou a{' '}
+          <strong>conta empresarial</strong>, aberta no <a href={PANEL}>painel Negócios</a>. As chaves só existem depois da aprovação.
+        </li>
         <li>Em <a href={`${PANEL}/programadores`}>Programadores</a>, crie uma chave e escolha o modo: teste ou real.</li>
         <li>Copie-a nesse momento: a chave aparece uma única vez. A WazaPay não a consegue mostrar de novo.</li>
       </ol>
@@ -71,7 +74,7 @@ export default function Autenticacao() {
         rows={[
           ['Chave', <C>sk_test_…</C>, <C>sk_live_…</C>],
           ['Dinheiro', 'Nenhum se move', 'Real'],
-          ['Disponível', 'Logo após o registo', 'Depois de o negócio ser verificado'],
+          ['Disponível', 'Depois de o negócio ser aprovado', 'Depois de o negócio ser aprovado'],
           ['Endereço', <C>{API}</C>, <C>{API}</C>],
         ]}
       />
@@ -96,7 +99,7 @@ export default function Autenticacao() {
         ]}
       />
       <P>
-        Uma chave real só se cria ou roda num negócio verificado (<C>409 merchant_not_active</C>). A operação está na referência:{' '}
+        Uma chave real só se cria ou roda num negócio activo (<C>409 merchant_not_active</C>). A operação está na referência:{' '}
         <OpRef method="POST" path="/merchants/v1/merchants/{merchantId}/api-keys/{keyId}/rotate">rodar uma chave</OpRef>.
       </P>
 
@@ -106,7 +109,7 @@ export default function Autenticacao() {
         rows={[
           [<C>401 missing_token</C>, <>Falta o cabeçalho <C>Authorization</C>.</>],
           [<C>401 invalid_api_key</C>, 'A chave não existe, está mal copiada ou foi revogada.'],
-          [<C>403 merchant_inactive</C>, 'Chave real num negócio ainda não verificado.'],
+          [<C>403 merchant_inactive</C>, 'Chave real num negócio que não está activo (por aprovar ou suspenso).'],
           [<C>403 INSUFFICIENT_SCOPE</C>, 'A chave não tem o escopo da operação.'],
           [<C>403 FORBIDDEN</C>, 'O objecto é de outro negócio.'],
         ]}

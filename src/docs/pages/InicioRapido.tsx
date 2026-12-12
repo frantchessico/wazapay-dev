@@ -14,7 +14,7 @@ export default function InicioRapido() {
       <Steps>
         <Step title="Obter a chave de teste">
           <P>
-            Entre no <a href={`${PANEL}/entrar`}>painel Negócios</a> com o número da sua conta WazaPay (se ainda não tem negócio, o painel leva-o a registá-lo).
+            Entre no <a href={`${PANEL}/entrar`}>painel Negócios</a> com o número da sua conta WazaPay (precisa de um negócio aprovado: uma loja pessoal, pedida na app WazaPay, ou uma conta empresarial, aberta no painel).
             Ligue o <strong>Modo teste</strong> no topo, abra <a href={`${PANEL}/programadores`}>Programadores</a> e carregue em <strong>Criar</strong> na linha da
             chave secreta. Copie a chave <C>sk_test_…</C>: só aparece uma vez.
           </P>
@@ -171,7 +171,7 @@ http_response_code(200);`,
 
         <Step title="Passar para produção">
           <P>
-            Quando o negócio estiver verificado, crie uma chave <C>sk_live_</C> e um webhook no modo real (desligue o modo de teste no painel), e troque as duas
+            Quando estiver pronto, crie uma chave <C>sk_live_</C> e um webhook no modo real (desligue o modo de teste no painel), e troque as duas
             variáveis de ambiente. O código não muda. Veja a <Link to="/docs/producao">lista de verificação</Link>.
           </P>
         </Step>

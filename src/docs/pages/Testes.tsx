@@ -7,7 +7,7 @@ export default function Testes() {
       <H1 kicker="Começar">Modo de teste</H1>
       <Lead>
         Com uma chave <C>sk_test_</C> tudo funciona como em produção — checkouts, páginas, webhooks, subscrições — numa área separada onde nenhum dinheiro se
-        move. Integre e teste tudo antes de o negócio estar verificado.
+        move. Integre e teste tudo antes de cobrar a sério.
       </Lead>
 
       <H2>Chaves de teste e chaves reais</H2>
@@ -15,7 +15,7 @@ export default function Testes() {
         head={['Chave', 'Para quê', 'Dinheiro']}
         rows={[
           [<C>sk_test_…</C>, 'O seu servidor, enquanto integra.', 'Nenhum: área de teste separada.'],
-          [<C>sk_live_…</C>, 'O seu servidor, em produção.', 'Real. Só depois de o negócio ser verificado.'],
+          [<C>sk_live_…</C>, 'O seu servidor, em produção.', 'Real.'],
           [<C>pk_…</C>, 'Leitura pública (raramente precisa).', 'Não escreve: não cobra nem reembolsa.'],
         ]}
       />
