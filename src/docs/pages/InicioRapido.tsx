@@ -34,6 +34,7 @@ export default function InicioRapido() {
               node: `npm install ${SITE}${NODE_SDK.file}`,
               php: `# Sem Composer: descarregue e descompacte ${SITE}${PHP_SDK.file}
 require __DIR__ . '/wazapay-php/src/autoload.php';`,
+              go: `go get github.com/WazaPay/go-sdk`,
             }}
           />
         </Step>
@@ -75,6 +76,17 @@ $checkout = $wazapay->checkouts->create([
     'metadata' => ['orderId' => '1001'],
     'idempotencyKey' => '7f3c1a52-9d0e-4b6a-8c21-5e4f0a9b7d13',
 ]);`,
+              go: `import wazapay "github.com/WazaPay/go-sdk"
+
+cli, _ := wazapay.New(os.Getenv("WAZAPAY_SECRET_KEY"))
+
+chk, _ := cli.Checkouts.Create(ctx, wazapay.CreateCheckoutParams{
+	Title:          "Encomenda #1001",
+	Amount:         wazapay.MustMoneyFromString("150.00", "MZN"),
+	RedirectURL:    "https://a-sua-loja.co.mz/obrigado",
+	Metadata:       map[string]any{"orderId": "1001"},
+	IdempotencyKey: "7f3c1a52-9d0e-4b6a-8c21-5e4f0a9b7d13",
+})`,
             }}
           />
           <Response status="201 Created">{`{
@@ -108,6 +120,8 @@ open "${API}/hosted/checkout/93dd563d-f9f4-46c9-8ab3-0b8205a651cf"`,
 res.redirect(303, checkout.hostedUrl);`,
               php: `header('Location: ' . $checkout['hostedUrl'], true, 303);
 exit;`,
+              go: `// net/http
+http.Redirect(w, r, chk.HostedURL, http.StatusSeeOther)`,
             }}
           />
           <P>
@@ -161,6 +175,21 @@ if ($evento['eventType'] === 'payment.succeeded') {
     // Guarde $evento['id']: o mesmo aviso pode chegar duas vezes.
 }
 http_response_code(200);`,
+              go: `http.HandleFunc("/webhooks/wazapay", func(w http.ResponseWriter, r *http.Request) {
+	body, _ := io.ReadAll(http.MaxBytesReader(w, r.Body, 1<<20)) // o corpo CRU
+
+	ev, err := wazapay.VerifyWebhook(body, r.Header.Get(wazapay.TimedSignatureHeader), os.Getenv("WAZAPAY_WEBHOOK_SECRET"), wazapay.DefaultWebhookTolerance)
+	if err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+
+	if ev.EventType == "payment.succeeded" {
+		// ev.Data["metadata"] traz o orderId. Confira o valor (ev.Data["amount"])
+		// e dê a encomenda como paga. Guarde ev.ID: o aviso pode chegar duas vezes.
+	}
+	w.WriteHeader(http.StatusOK)
+})`,
             }}
           />
           <P>

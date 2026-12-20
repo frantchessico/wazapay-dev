@@ -102,6 +102,15 @@ res.redirect(303, checkout.hostedUrl);`,
     'idempotencyKey' => '7f3c1a52-9d0e-4b6a-8c21-5e4f0a9b7d13',
 ]);
 header('Location: ' . $checkout['hostedUrl'], true, 303);`,
+          go: `chk, _ := cli.Checkouts.Create(ctx, wazapay.CreateCheckoutParams{
+	Title:          "Encomenda #1001",
+	Description:    "2 camisolas, tamanho M",
+	Amount:         wazapay.MustMoneyFromString("300.00", "MZN"),
+	RedirectURL:    "https://a-sua-loja.co.mz/encomendas/1001",
+	Metadata:       map[string]any{"orderId": "1001"},
+	IdempotencyKey: "7f3c1a52-9d0e-4b6a-8c21-5e4f0a9b7d13",
+})
+http.Redirect(w, r, chk.HostedURL, http.StatusSeeOther)`,
         }}
       />
       <Response status="201 Created">{`{
@@ -172,6 +181,8 @@ header('Location: ' . $checkout['hostedUrl'], true, 303);`,
 if (status === 'succeeded') { /* … */ }`,
           php: `$estado = $wazapay->checkouts->status($checkoutId);
 if ($estado['status'] === 'succeeded') { /* … */ }`,
+          go: `st, _ := cli.Checkouts.Status(ctx, checkoutID, "")
+if st.Status == "succeeded" { /* … */ }`,
         }}
       />
       <Response>{`{ "success": true, "data": { "checkoutId": "93dd563d-…", "status": "succeeded", "redirectUrl": "https://a-sua-loja.co.mz/encomendas/1001" } }`}</Response>

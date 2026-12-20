@@ -24,6 +24,12 @@ export default function Idempotencia() {
 await wazapay.checkouts.create({ title: 'Encomenda #1001', amount: Money.fromString('150.00'), idempotencyKey: '7f3c1a52-9d0e-4b6a-8c21-5e4f0a9b7d13' });`,
           php: `// O SDK repete sozinho (sem resposta, 5xx, 429) com a mesma chave.
 $wazapay->checkouts->create(['title' => 'Encomenda #1001', 'amount' => WazaPay\\Money::fromString('150.00'), 'idempotencyKey' => '7f3c1a52-9d0e-4b6a-8c21-5e4f0a9b7d13']);`,
+          go: `// O SDK repete sozinho (sem resposta, 5xx, 429) com a mesma chave.
+cli.Checkouts.Create(ctx, wazapay.CreateCheckoutParams{
+	Title:          "Encomenda #1001",
+	Amount:         wazapay.MustMoneyFromString("150.00", "MZN"),
+	IdempotencyKey: "7f3c1a52-9d0e-4b6a-8c21-5e4f0a9b7d13",
+})`,
         }}
       />
       <Callout title="Sem chave">

@@ -134,7 +134,10 @@ export default function Erros() {
       </P>
 
       <H2>Nos SDKs</H2>
-      <P>Cada tipo de erro é uma classe, com o código em <C>errorCode</C>:</P>
+      <P>
+        Em Node.js e PHP cada tipo de erro é uma classe, com o código em <C>errorCode</C>; em Go são sentinelas para <C>errors.Is</C> e um <C>*APIError</C> com o
+        código em <C>Code</C>:
+      </P>
       <Code
         tabs={{
           node: `import { ConflictError, ConnectionError, ApiError } from '@wazapay/sdk';
@@ -162,6 +165,22 @@ try {
     // sem resposta: PODE ter sido feito. Repita com a MESMA idempotencyKey.
 } catch (ApiException $e) {
     error_log($e->statusCode . ' ' . $e->errorCode);
+}`,
+          go: `import (
+	"errors"
+	wazapay "github.com/WazaPay/go-sdk"
+)
+
+_, err := cli.Checkouts.Create(ctx, wazapay.CreateCheckoutParams{ /* … */ })
+
+var apiErr *wazapay.APIError
+switch {
+case errors.Is(err, wazapay.ErrConflict) && errors.As(err, &apiErr) && apiErr.Code == "PAYMENT_ALREADY_IN_PROGRESS":
+	// à espera do cliente — não é uma avaria
+case errors.Is(err, wazapay.ErrConnection):
+	// sem resposta: PODE ter sido feito. Repita com a MESMA IdempotencyKey.
+case errors.As(err, &apiErr):
+	log.Println(apiErr.StatusCode, apiErr.Code, apiErr.RequestID)
 }`,
         }}
       />

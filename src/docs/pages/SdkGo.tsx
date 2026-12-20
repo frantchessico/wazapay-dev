@@ -63,7 +63,7 @@ if err != nil {
 	return
 }
 
-// ev.Type e ev.Data — deduplique pelo ev.ID e responda 200.
+// ev.EventType e ev.Data — deduplique pelo ev.ID e responda 200.
 w.WriteHeader(http.StatusOK)`}</Code>
       <Callout kind="warn" title="Responda 400, não 500, a uma assinatura errada">
         Um <C>500</C> faz a WazaPay repetir a entrega. Em <C>ev.ID</C>, deduplique com uma inserção única. Ver{' '}

@@ -131,6 +131,36 @@ def webhook():
         order_id = evento['data']['metadata'].get('orderId')
         # confira evento['data']['amount'] e marque a encomenda paga
     return '', 200`,
+          go: `http.HandleFunc("/webhooks/wazapay", func(w http.ResponseWriter, r *http.Request) {
+	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 1<<20)) // recusa acima de 1 MiB
+	if err != nil {
+		w.WriteHeader(http.StatusRequestEntityTooLarge)
+		return
+	}
+
+	ev, err := wazapay.VerifyWebhook(body, r.Header.Get(wazapay.TimedSignatureHeader), os.Getenv("WAZAPAY_WEBHOOK_SECRET"), wazapay.DefaultWebhookTolerance)
+	if err != nil {
+		w.WriteHeader(http.StatusBadRequest) // assinatura inválida
+		return
+	}
+
+	// Pode chegar duas vezes, até ao mesmo tempo: registe o id com uma inserção
+	// única (INSERT … ON CONFLICT DO NOTHING). false = já tinha chegado.
+	if !registarEvento(ev.ID) {
+		w.WriteHeader(http.StatusOK)
+		return
+	}
+
+	switch ev.EventType {
+	case "payment.succeeded":
+		// confira ev.Data["amount"] e ev.Data["checkoutId"] contra a encomenda
+		// (ev.Data["metadata"]) e marque-a paga
+	case "payment.failed", "payment.expired":
+		// liberte a encomenda
+	}
+
+	w.WriteHeader(http.StatusOK)
+})`,
         }}
       />
 
@@ -162,6 +192,15 @@ console.log(sub.signingSecret); // whsec_… — guarde-o já`,
     'events' => ['payment.succeeded', 'payment.failed', 'payment.expired', 'payment.refunded'],
 ]);
 echo $sub['signingSecret']; // whsec_… — guarde-o já`,
+          go: `// webhook-subscriptions ainda não tem recurso dedicado no SDK: cliente genérico.
+var sub struct {
+	SigningSecret string \`json:"signingSecret"\`
+}
+cli.Do(ctx, http.MethodPost, "/ledger/v1/webhook-subscriptions", map[string]any{
+	"url":    "https://a-sua-loja.co.mz/webhooks/wazapay",
+	"events": []string{"payment.succeeded", "payment.failed", "payment.expired", "payment.refunded"},
+}, nil, &sub)
+// sub.SigningSecret — whsec_… — guarde-o já`,
         }}
       />
 

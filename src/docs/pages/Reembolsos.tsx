@@ -55,6 +55,13 @@ paymentIntent.refundStatus;   // 'partially_refunded' | 'refunded'`,
     'idempotencyKey' => 'encomenda-1001-reembolso-1',
 ]);
 $r['paymentIntent']['refundStatus']; // partially_refunded | refunded`,
+          go: `amount := wazapay.MustMoneyFromString("40.00", "MZN") // sem Amount: o que falta devolver
+res, _ := cli.PaymentIntents.Refund(ctx, paymentIntentID, wazapay.RefundParams{
+	Amount:         &amount,
+	Reason:         "produto em falta",
+	IdempotencyKey: "encomenda-1001-reembolso-1",
+})
+res.PaymentIntent.RefundStatus // "partially_refunded" | "refunded"`,
         }}
       />
       <Response status="201 Created">{`{
