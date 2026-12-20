@@ -5,7 +5,7 @@ import { SITE } from './kit'
 export type Lib = { name: string; tag: 'SDK oficial' | 'Plugin' | 'Guia'; text: string; cmd: string; to: string }
 export const LIBS: Lib[] = [
   { name: 'Node.js', tag: 'SDK oficial', text: 'Node 18+, sem dependências, ESM e CommonJS com tipos.', cmd: `npm install ${SITE}${NODE_SDK.file}`, to: '/docs/bibliotecas#node' },
-  { name: 'Go', tag: 'Guia', text: 'Só com a biblioteca padrão: criar um checkout e verificar o webhook.', cmd: 'net/http + crypto/hmac', to: '/docs/bibliotecas/go' },
+  { name: 'Go', tag: 'SDK oficial', text: 'Go 1.21+, só com a biblioteca padrão, sem dependências.', cmd: 'go get github.com/WazaPay/go-sdk', to: '/docs/bibliotecas/go' },
   { name: 'PHP', tag: 'SDK oficial', text: 'PHP 8.1+, só com ext-curl e ext-json. Com ou sem Composer.', cmd: `curl -LO ${SITE}${PHP_SDK.file}`, to: '/docs/bibliotecas#php' },
   { name: 'Next.js', tag: 'Guia', text: 'Server Action para o checkout e Route Handler para o webhook, com o SDK Node.js.', cmd: `npm install ${SITE}${NODE_SDK.file}`, to: '/docs/bibliotecas/nextjs' },
   { name: 'NestJS', tag: 'Guia', text: 'O SDK Node.js como provider e o webhook com o corpo cru.', cmd: `npm install ${SITE}${NODE_SDK.file}`, to: '/docs/bibliotecas/nestjs' },

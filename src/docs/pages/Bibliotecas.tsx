@@ -9,7 +9,7 @@ export default function Bibliotecas() {
     <>
       <H1 kicker="Bibliotecas">Bibliotecas e plugins</H1>
       <Lead>
-        A API é HTTP com JSON e funciona com qualquer linguagem. Para Node.js e PHP há SDKs oficiais, sem dependências; para WordPress, um plugin WooCommerce; e para Go, Next.js, NestJS, React e Angular, guias com o que já existe.
+        A API é HTTP com JSON e funciona com qualquer linguagem. Para Node.js, PHP e Go há SDKs oficiais, sem dependências; para WordPress, um plugin WooCommerce; e para Next.js, NestJS, React e Angular, guias com o que já existe.
       </Lead>
       <LibGrid />
       <Table
@@ -28,16 +28,16 @@ export default function Bibliotecas() {
         rows={[
           ['Node.js / TypeScript', <>SDK oficial <C>@wazapay/sdk</C></>, NODE_SDK.version],
           ['PHP', <>SDK oficial <C>wazapay-php</C></>, PHP_SDK.version],
+          ['Go', <>SDK oficial <C>go-sdk</C> (<Link to="/docs/bibliotecas/go">go get</Link>)</>, '1.0.0'],
           ['WordPress', 'Plugin oficial para WooCommerce', WOO_PLUGIN.version],
           ['Python', <>Sem SDK. Exemplos HTTP com a biblioteca padrão, <a href="#outras">abaixo</a>.</>, 'n/a'],
-          ['Go', <>Sem SDK. <Link to="/docs/bibliotecas/go">Exemplos HTTP</Link> com a biblioteca padrão.</>, 'n/a'],
           ['Next.js, NestJS', 'Guias que usam o SDK de Node.js.', 'n/a'],
           ['React, Angular', 'Guias para o browser; o checkout cria-se no seu servidor.', 'n/a'],
         ]}
       />
       <P>
         Um SDK oficial trata por si a autenticação, a repetição com a mesma chave idempotente, os erros por classe e a verificação dos webhooks. Nas outras
-        linguagens faz esses passos à mão, como nos exemplos. Os exemplos em Python e Go não são SDKs: são código seu, que copia e mantém.
+        linguagens faz esses passos à mão, como nos exemplos. Os exemplos em Python não são um SDK: são código seu, que copia e mantém.
       </P>
 
       <H2 id="woocommerce">WooCommerce</H2>

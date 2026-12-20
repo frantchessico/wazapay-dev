@@ -63,8 +63,8 @@ export const sections: DocSection[] = [
   {
     title: 'Bibliotecas',
     pages: [
-      { path: '/docs/bibliotecas', title: 'Bibliotecas e plugins', summary: 'Node.js, PHP e WooCommerce, e guias para Go, Next.js, NestJS, React e Angular.', keywords: 'sdk npm composer woocommerce wordpress node php instalar' },
-      { path: '/docs/bibliotecas/go', title: 'Go', summary: 'Criar um checkout e verificar o webhook com a biblioteca padrão.', keywords: 'golang go net/http hmac sdk' },
+      { path: '/docs/bibliotecas', title: 'Bibliotecas e plugins', summary: 'Node.js, PHP, Go e WooCommerce, e guias para Next.js, NestJS, React e Angular.', keywords: 'sdk npm composer go get woocommerce wordpress node php golang instalar' },
+      { path: '/docs/bibliotecas/go', title: 'Go', summary: 'O SDK oficial com go get, e os exemplos com a biblioteca padrão.', keywords: 'golang go go get github.com/WazaPay/go-sdk net/http hmac sdk oficial' },
       { path: '/docs/bibliotecas/nextjs', title: 'Next.js', summary: 'Server Action e Route Handler com o SDK Node.js.', keywords: 'nextjs next app router server action route handler sdk' },
       { path: '/docs/bibliotecas/nestjs', title: 'NestJS', summary: 'O SDK Node.js como provider e o webhook com o corpo cru.', keywords: 'nestjs nest provider rawBody sdk' },
       { path: '/docs/bibliotecas/react', title: 'React', summary: 'O botão «Pagar com WazaPay» num componente.', keywords: 'react reactjs componente botão wazapay.js sdk' },
