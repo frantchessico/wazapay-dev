@@ -31,6 +31,14 @@ $checkout = $wazapay->checkouts->create([
     'amount' => WazaPay\\Money::fromString('150.00'),
 ]);
 // Mande o cliente para $checkout['hostedUrl']`,
+          go: `import wazapay "github.com/WazaPay/go-sdk"
+
+cli, _ := wazapay.New("sk_test_...")
+chk, _ := cli.Checkouts.Create(ctx, wazapay.CreateCheckoutParams{
+	Title:  "Camisola do Ferroviário",
+	Amount: wazapay.MustMoneyFromString("150.00", "MZN"),
+})
+// Mande o cliente para chk.HostedURL`,
         }}
       />
 
@@ -94,10 +102,10 @@ $checkout = $wazapay->checkouts->create([
       <H2>Bibliotecas e referência</H2>
       <Cards>
         <Card to="/docs/bibliotecas" title="SDKs e plugin" icon="store">
-          SDK oficial para Node.js e PHP, plugin para WooCommerce.
+          SDK oficial para Node.js, PHP e Go; plugin para WooCommerce.
         </Card>
         <Card to="/docs/bibliotecas/go" title="Go, Python e outras" icon="terminal">
-          Sem SDK: exemplos HTTP testados, com a biblioteca padrão.
+          SDK oficial para Go; Python e outras com exemplos HTTP testados.
         </Card>
         <Card to="/referencia" title="Referência da API" icon="download">
           Cada pedido, com os parâmetros e a resposta.
