@@ -398,7 +398,8 @@ Fala a API 1.1. Sem mudanças que partam código existente.
 - **Alterado** — o «Ambiente» aponta agora para os endereços reais: Produção
   `https://api.wazapay.co.mz` e Staging `https://sandbox.wazapay.co.mz` (antes
   ambos iam para um único host de pré-lançamento). A página de pagamento usa o
-  `hostedUrl` devolvido pela API (`pay.wazapay.co.mz`).
+  `hostedUrl` devolvido pela API (no host do modo: `sandbox.wazapay.co.mz` em
+  teste, `api.wazapay.co.mz` em produção).
 
 ### 1.2.0 — 2026-10-12
 

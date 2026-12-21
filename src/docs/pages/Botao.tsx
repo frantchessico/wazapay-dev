@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { PAY, SANDBOX, C, Callout, Code, H1, H2, Lead, Next, P, Params } from '../kit'
+import { SANDBOX, C, Callout, Code, H1, H2, Lead, Next, P, Params } from '../kit'
 
 export default function Botao() {
   return (
@@ -18,7 +18,7 @@ export default function Botao() {
       <Code
         title="checkout.html"
         lang="html"
-      >{`<script src="${PAY}/hosted/wazapay.js"></script>
+      >{`<script src="${SANDBOX}/hosted/wazapay.js"></script>
 
 <div id="pagar"></div>
 

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { C, Callout, Code, H1, Lead, Next, P, PANEL, PAY, Response, SANDBOX, SITE, Step, Steps } from '../kit'
+import { C, Callout, Code, H1, Lead, Next, P, PANEL, Response, SANDBOX, SITE, Step, Steps } from '../kit'
 import { NODE_SDK, PHP_SDK } from '../downloads'
 
 export default function InicioRapido() {
@@ -99,7 +99,7 @@ chk, _ := cli.Checkouts.Create(ctx, wazapay.CreateCheckoutParams{
     "redirectUrl": "https://a-sua-loja.co.mz/obrigado",
     "metadata": { "orderId": "1001" },
     "paymentIntentId": "00bccc84-9521-4572-9bf9-017bb990bba1",
-    "hostedUrl": "${PAY}/hosted/checkout/93dd563d-f9f4-46c9-8ab3-0b8205a651cf"
+    "hostedUrl": "${SANDBOX}/hosted/checkout/93dd563d-f9f4-46c9-8ab3-0b8205a651cf"
   }
 }`}</Response>
           <P>
@@ -115,7 +115,7 @@ chk, _ := cli.Checkouts.Create(ctx, wazapay.CreateCheckoutParams{
           <Code
             tabs={{
               curl: `# No browser, abra o hostedUrl da resposta:
-open "${PAY}/hosted/checkout/93dd563d-f9f4-46c9-8ab3-0b8205a651cf"`,
+open "${SANDBOX}/hosted/checkout/93dd563d-f9f4-46c9-8ab3-0b8205a651cf"`,
               node: `// Express
 res.redirect(303, checkout.hostedUrl);`,
               php: `header('Location: ' . $checkout['hostedUrl'], true, 303);

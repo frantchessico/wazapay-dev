@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { PAY, SANDBOX, C, Callout, Code, Endpoint, H1, H2, Lead, Next, P, Params, Response, Table } from '../kit'
+import { SANDBOX, C, Callout, Code, Endpoint, H1, H2, Lead, Next, P, Params, Response, Table } from '../kit'
 
 export default function Checkout() {
   return (
@@ -126,7 +126,7 @@ http.Redirect(w, r, chk.HostedURL, http.StatusSeeOther)`,
     "metadata": { "orderId": "1001" },
     "paymentIntentId": "00bccc84-9521-4572-9bf9-017bb990bba1",
     "createdAt": "2026-10-12T01:52:10.411Z",
-    "hostedUrl": "${PAY}/hosted/checkout/93dd563d-f9f4-46c9-8ab3-0b8205a651cf"
+    "hostedUrl": "${SANDBOX}/hosted/checkout/93dd563d-f9f4-46c9-8ab3-0b8205a651cf"
   }
 }`}</Response>
 

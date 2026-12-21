@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { API, C, Callout, Code, H1, H2, Lead, Next, P, PANEL, PAY, SANDBOX, Table } from '../kit'
+import { API, C, Callout, Code, H1, H2, Lead, Next, P, PANEL, SANDBOX, Table } from '../kit'
 import { OpRef } from '../api'
 
 export default function Autenticacao() {
@@ -81,7 +81,8 @@ export default function Autenticacao() {
         ]}
       />
       <P>
-        As páginas de pagamento alojadas (o <C>hostedUrl</C> das respostas) saem sempre de <C>{PAY}</C>, nos dois modos. Para passar a produção
+        As páginas de pagamento alojadas (o <C>hostedUrl</C> das respostas) e o <C>wazapay.js</C> saem do mesmo host das suas chamadas à API:{' '}
+        <C>{SANDBOX}</C> em teste, <C>{API}</C> em produção. Para passar a produção
         trocam-se a chave, o endereço e o segredo do webhook; com um SDK o endereço vem da chave, por isso basta trocar a chave. A lista completa está em{' '}
         <Link to="/docs/producao">Ir para produção</Link>.
       </P>

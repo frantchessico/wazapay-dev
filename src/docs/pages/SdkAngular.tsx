@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { PAY, C, Callout, Code, H1, H2, Lead, Next, P } from '../kit'
+import { SANDBOX, C, Callout, Code, H1, H2, Lead, Next, P } from '../kit'
 
 export default function SdkAngular() {
   return (
@@ -17,7 +17,7 @@ export default function SdkAngular() {
       </Callout>
 
       <H2>Carregar o script</H2>
-      <Code lang="html" title="src/index.html">{`<script src="${PAY}/hosted/wazapay.js"></script>`}</Code>
+      <Code lang="html" title="src/index.html">{`<script src="${SANDBOX}/hosted/wazapay.js"></script>`}</Code>
 
       <H2>O botão</H2>
       <Code lang="node" title="pagar.component.ts">{`import { AfterViewInit, Component, EventEmitter, Output } from '@angular/core';
