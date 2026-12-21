@@ -7,18 +7,18 @@ export default function Codigos() {
     <>
       <H1 kicker="Receber pagamentos">Códigos de pagamento</H1>
       <Lead>Seis dígitos, para ditar ao balcão ou por telefone. O cliente escreve-os na app WazaPay e paga.</Lead>
-      <Endpoint method="POST" path="/ledger/v1/payment-codes" />
+      <Endpoint method="POST" path="/v1/payment-codes" />
       <P>
         Autenticação: chave <C>sk_</C> com o escopo <C>payments:write</C>. Todos os campos estão na{' '}
-        <OpRef method="POST" path="/ledger/v1/payment-codes">referência</OpRef>.
+        <OpRef method="POST" path="/v1/payment-codes">referência</OpRef>.
       </P>
 
       <H2>Criar</H2>
-      <Code lang="curl">{`curl ${API}/ledger/v1/payment-codes \\
+      <Code lang="curl">{`curl ${API}/v1/payment-codes \\
   -H "Authorization: Bearer sk_test_…" \\
   -H "Content-Type: application/json" \\
   -d '{"amount": "150.00"}'`}</Code>
-      <OpFields method="POST" path="/ledger/v1/payment-codes" />
+      <OpFields method="POST" path="/v1/payment-codes" />
 
       <Callout title="Vive horas">
         O campo <C>code</C> da resposta é o que dita ao cliente. Vale o prazo da plataforma, ou até <C>expiresAt</C>.

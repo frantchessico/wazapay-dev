@@ -24,7 +24,7 @@ openapi: 3.1.0
 #
 # 1.3 (2026-10-04, T155/T157/T158/T159): conferido rota a rota contra
 # ledger-service/internal/api/routes.go. Fica documentada TODA a superfície que
-# uma chave de API alcança (o que o gateway encaminha para /ledger/v1 com
+# uma chave de API alcança (o que o gateway encaminha para /v1 com
 # require_auth e o ledger aceita de um portador merchant), mais a superfície
 # pública (sem token) que o browser de quem paga usa. De fora, de propósito:
 #
@@ -51,7 +51,7 @@ openapi: 3.1.0
 
 info:
   title: WazaPay API
-  version: '1.12'
+  version: '1.13'
   summary: Receber pagamentos em Moçambique com um só integrador.
   description: |
     ## O mínimo para cobrar (1.5)
@@ -60,7 +60,7 @@ info:
     negócio, por isso **nenhum id de conta é obrigatório**:
 
     ```bash
-    curl https://api-wazapay.savanapoint.com/ledger/v1/checkouts \
+    curl https://api-wazapay.savanapoint.com/v1/checkouts \
       -H "Authorization: Bearer sk_test_…" \
       -H "Content-Type: application/json" \
       -d '{"title":"Camisola","amount":"150.00"}'
@@ -572,7 +572,7 @@ components:
       type: object
       description: |
         O que se codifica na imagem do QR, e o que se manda tal e qual a
-        `POST /ledger/v1/qr-codes/resolve`. A assinatura cobre (`qrId`,
+        `POST /v1/qr-codes/resolve`. A assinatura cobre (`qrId`,
         `paymentIntentId`) num QR de valor fixo, ou (`qrId`, `"open"`) num de
         valor aberto.
       required: [qrId, signature]
@@ -830,7 +830,7 @@ components:
             moveu**, e repetir é seguro.
 
             `cancelled` — o cliente desistiu do pedido por aprovar
-            (`POST /ledger/v1/deposits/{id}/cancel`). Nada se moveu.
+            (`POST /v1/deposits/{id}/cancel`). Nada se moveu.
 
             `mismatched` — a operadora moveu um valor diferente do pedido. Nem
             sucesso nem falha: fica retido para revisão humana, e nenhum
@@ -1115,7 +1115,7 @@ components:
             ⚠️ O id do **lançamento** no ledger (o `ledgerTransactionId` do
             depósito), não o `id` do depósito — herdado do serviço original e
             mantido por compatibilidade. Para casar com o depósito, compare com
-            o `ledgerTransactionId` de `GET /ledger/v1/deposits/{id}`.
+            o `ledgerTransactionId` de `GET /v1/deposits/{id}`.
         displayId: { type: [string, 'null'] }
         idempotencyKey: { type: string, description: A chave do lançamento no ledger. }
 
@@ -1961,7 +1961,7 @@ components:
 #     registe o URL final.
 #   - Repetição: não há backoff exponencial nem número máximo de tentativas.
 #     Uma entrega falhada fica no histórico (GET
-#     /ledger/v1/webhook-subscriptions/deliveries) e é repetida por um
+#     /v1/webhook-subscriptions/deliveries) e é repetida por um
 #     varrimento periódico (POST /internal/merchant-webhooks/retry-failed,
 #     por cron — scripts/webhook-retry-cron.sh), as mais antigas primeiro, em
 #     lotes de WEBHOOK_RETRY_BATCH_SIZE (20), enquanto a subscrição estiver
@@ -2877,7 +2877,7 @@ paths:
   # ==========================================================================
   # Cobranças
   # ==========================================================================
-  /ledger/v1/payment-intents:
+  /v1/payment-intents:
     post:
       tags: [Cobranças]
       summary: Criar uma cobrança
@@ -2974,7 +2974,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/payment-intents/summary:
+  /v1/payment-intents/summary:
     get:
       tags: [Cobranças]
       summary: Resumo e análise das cobranças
@@ -3008,7 +3008,7 @@ paths:
         '400': { $ref: '#/components/responses/ValidationError' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/payment-intents/export:
+  /v1/payment-intents/export:
     get:
       tags: [Cobranças]
       summary: Exportar as cobranças em CSV
@@ -3062,7 +3062,7 @@ paths:
           description: '`VALIDATION_ERROR`, ou `EXPORT_TOO_LARGE` — mais de 10 000 pagamentos; escolha um período mais curto.'
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/payment-intents/{id}/cancel:
+  /v1/payment-intents/{id}/cancel:
     parameters:
       - $ref: '#/components/parameters/IdPath'
     post:
@@ -3100,7 +3100,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
 
-  /ledger/v1/payment-intents/{id}/events:
+  /v1/payment-intents/{id}/events:
     parameters:
       - $ref: '#/components/parameters/IdPath'
     get:
@@ -3131,7 +3131,7 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
 
-  /ledger/v1/payment-intents/{id}:
+  /v1/payment-intents/{id}:
     parameters:
       - $ref: '#/components/parameters/IdPath'
     get:
@@ -3208,7 +3208,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
 
-  /ledger/v1/payment-intents/{id}/refunds:
+  /v1/payment-intents/{id}/refunds:
     parameters:
       - $ref: '#/components/parameters/IdPath'
     post:
@@ -3335,7 +3335,7 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
 
-  /ledger/v1/payment-links:
+  /v1/payment-links:
     post:
       tags: [Cobranças]
       summary: Criar um link de pagamento
@@ -3374,7 +3374,7 @@ paths:
         '409': { description: '`PAYMENT_LINK_SLUG_TAKEN` — o slug pedido já existe.' }
         '503': { description: '`PAYMENT_LINK_SECRET_NOT_CONFIGURED`.' }
 
-  /ledger/v1/payment-links/{id}:
+  /v1/payment-links/{id}:
     get:
       tags: [Cobranças]
       summary: Ler um link de pagamento
@@ -3395,7 +3395,7 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
 
-  /ledger/v1/payment-codes:
+  /v1/payment-codes:
     post:
       tags: [Cobranças]
       summary: Criar um código de pagamento
@@ -3428,7 +3428,7 @@ paths:
         '400': { $ref: '#/components/responses/ValidationError' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/payment-codes/{id}:
+  /v1/payment-codes/{id}:
     get:
       tags: [Cobranças]
       summary: Ler um código de pagamento
@@ -3449,7 +3449,7 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
 
-  /ledger/v1/qr-codes:
+  /v1/qr-codes:
     post:
       tags: [Cobranças]
       summary: Criar um QR code
@@ -3474,7 +3474,7 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '503': { description: '`QR_PAYLOAD_SECRET_NOT_CONFIGURED`.' }
 
-  /ledger/v1/qr-codes/{id}:
+  /v1/qr-codes/{id}:
     get:
       tags: [Cobranças]
       summary: Ler um QR code
@@ -3495,7 +3495,7 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
 
-  /ledger/v1/qr-codes/{id}/disable:
+  /v1/qr-codes/{id}/disable:
     post:
       tags: [Cobranças]
       summary: Desactivar um QR code
@@ -3523,7 +3523,7 @@ paths:
   # ==========================================================================
   # Checkout
   # ==========================================================================
-  /ledger/v1/checkouts:
+  /v1/checkouts:
     post:
       tags: [Checkout]
       summary: Criar um checkout hospedado
@@ -3587,7 +3587,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
 
-  /ledger/v1/checkouts/{id}/cancel:
+  /v1/checkouts/{id}/cancel:
     post:
       tags: [Checkout]
       summary: Cancelar um checkout
@@ -3615,7 +3615,7 @@ paths:
         '409':
           description: '`CHECKOUT_ALREADY_PAID` — já foi pago; devolver dinheiro é um reembolso. `PAYMENT_ALREADY_IN_PROGRESS` — há uma cobrança em curso.'
 
-  /ledger/v1/payment-methods:
+  /v1/payment-methods:
     get:
       tags: [Checkout]
       summary: Métodos de pagamento
@@ -3647,7 +3647,7 @@ paths:
                         items: { $ref: '#/components/schemas/PaymentMethod' }
         '401': { $ref: '#/components/responses/Unauthorized' }
 
-  /ledger/v1/public/checkouts/{id}/methods:
+  /v1/public/checkouts/{id}/methods:
     get:
       tags: [Público]
       summary: Métodos que um checkout aceita
@@ -3672,14 +3672,14 @@ paths:
                         items: { $ref: '#/components/schemas/PaymentMethod' }
         '404': { description: '`CHECKOUT_NOT_FOUND`.' }
 
-  /ledger/v1/checkouts/{id}:
+  /v1/checkouts/{id}:
     get:
       tags: [Checkout]
       summary: Ler um checkout
       description: |
         Um checkout é uma cobrança pública — quem tem o id vê o que está a
         pagar; basta uma chave válida, sem escopo nem posse. Para o browser,
-        sem chave, use `GET /ledger/v1/public/checkouts/{id}`.
+        sem chave, use `GET /v1/public/checkouts/{id}`.
       parameters:
         - $ref: '#/components/parameters/IdPath'
       responses:
@@ -3698,7 +3698,7 @@ paths:
   # ==========================================================================
   # Público — sem autenticação
   # ==========================================================================
-  /ledger/v1/public/checkouts/{id}:
+  /v1/public/checkouts/{id}:
     get:
       tags: [Público]
       summary: Ler um checkout, sem autenticação
@@ -3732,7 +3732,7 @@ paths:
                       createdAt: { type: string, format: date-time }
         '404': { $ref: '#/components/responses/NotFound' }
 
-  /ledger/v1/public/checkouts/{id}/pay:
+  /v1/public/checkouts/{id}/pay:
     post:
       tags: [Público]
       summary: Pagar por mobile money, a partir do browser
@@ -3817,7 +3817,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
 
-  /ledger/v1/public/checkouts/{id}/status:
+  /v1/public/checkouts/{id}/status:
     get:
       tags: [Público]
       summary: Estado do pagamento
@@ -3867,7 +3867,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
 
-  /ledger/v1/pay/{slug}:
+  /v1/pay/{slug}:
     get:
       tags: [Público]
       summary: Resolver um link de pagamento
@@ -3911,7 +3911,7 @@ paths:
         '410':
           description: '`PAYMENT_LINK_EXPIRED`, `PAYMENT_LINK_CONSUMED` (já foi pago) ou `PAYMENT_LINK_CANCELED` (terminou sem ser pago: cancelado pela loja ou cobrança falhada).'
 
-  /ledger/v1/payment-codes/resolve/{code}:
+  /v1/payment-codes/resolve/{code}:
     get:
       tags: [Público]
       summary: Resolver um código de pagamento
@@ -3954,7 +3954,7 @@ paths:
             Retry-After: { schema: { type: integer } }
         '503': { description: '`RATE_LIMIT_UNAVAILABLE` — o limitador está em baixo e fecha (não abre a porta a quem varre).' }
 
-  /ledger/v1/qr-codes/resolve:
+  /v1/qr-codes/resolve:
     post:
       tags: [Público]
       summary: Resolver um QR code
@@ -3996,7 +3996,7 @@ paths:
         '409': { description: '`QR_USE_CHECKOUT`.' }
         '410': { $ref: '#/components/responses/Gone' }
 
-  /ledger/v1/public/stores/{slug}:
+  /v1/public/stores/{slug}:
     get:
       tags: [Público]
       summary: Ler a montra de uma loja
@@ -4020,7 +4020,7 @@ paths:
         '400': { description: '`INVALID_SLUG`.' }
         '404': { description: '`STORE_NOT_FOUND`.' }
 
-  /ledger/v1/public/store-carts:
+  /v1/public/store-carts:
     post:
       tags: [Público]
       summary: Criar um carrinho
@@ -4048,7 +4048,7 @@ paths:
         '400': { $ref: '#/components/responses/ValidationError' }
         '404': { description: '`STORE_NOT_FOUND`.' }
 
-  /ledger/v1/public/store-carts/{id}:
+  /v1/public/store-carts/{id}:
     get:
       tags: [Público]
       summary: Ler um carrinho
@@ -4069,7 +4069,7 @@ paths:
         '401': { description: '`CART_SESSION_REQUIRED`.' }
         '404': { description: '`CART_NOT_FOUND` (ou a sessão não é a dele).' }
 
-  /ledger/v1/public/store-carts/{id}/items:
+  /v1/public/store-carts/{id}/items:
     post:
       tags: [Público]
       summary: Pôr um artigo no carrinho
@@ -4101,7 +4101,7 @@ paths:
         '404': { description: '`CART_NOT_FOUND`, `CHECKOUT_NOT_IN_STORE`.' }
         '409': { description: '`CART_NOT_OPEN`, `OUT_OF_STOCK`.' }
 
-  /ledger/v1/public/store-carts/{id}/items/{itemId}:
+  /v1/public/store-carts/{id}/items/{itemId}:
     delete:
       tags: [Público]
       summary: Tirar um artigo do carrinho
@@ -4127,7 +4127,7 @@ paths:
         '404': { description: '`CART_NOT_FOUND`, `CART_ITEM_NOT_FOUND`.' }
         '409': { description: '`CART_NOT_OPEN`.' }
 
-  /ledger/v1/public/store-carts/{id}/apply-coupon:
+  /v1/public/store-carts/{id}/apply-coupon:
     post:
       tags: [Público]
       summary: Aplicar um cupão ao carrinho
@@ -4159,7 +4159,7 @@ paths:
         '404': { description: '`CART_NOT_FOUND`, `COUPON_NOT_FOUND`.' }
         '409': { description: '`CART_NOT_OPEN`, `COUPON_EXPIRED`, `COUPON_EXHAUSTED`.' }
 
-  /ledger/v1/public/store-carts/{id}/recover:
+  /v1/public/store-carts/{id}/recover:
     post:
       tags: [Público]
       summary: Reabrir um carrinho abandonado
@@ -4184,7 +4184,7 @@ paths:
   # ==========================================================================
   # Depósitos
   # ==========================================================================
-  /ledger/v1/deposits:
+  /v1/deposits:
     post:
       tags: [Depósitos]
       summary: Cobrar por mobile money para uma conta
@@ -4246,12 +4246,12 @@ paths:
         '422': { description: 'Mobile money: `WRONG_PROVIDER` (o número não é da carteira), `AMOUNT_TOO_LOW`, `AMOUNT_TOO_HIGH` — as regras da cotação.' }
         '503': { description: '`RAIL_UNAVAILABLE`.' }
 
-  /ledger/v1/deposits/quote:
+  /v1/deposits/quote:
     post:
       tags: [Depósitos]
       summary: Cotar um carregamento por mobile money
       description: |
-        As regras e a taxa do `POST /ledger/v1/deposits` sem gravar nada: o
+        As regras e a taxa do `POST /v1/deposits` sem gravar nada: o
         número da operadora certa (M-Pesa 84/85, e-Mola 86/87, mKesh 82/83),
         os limites por pedido e a taxa. `total` é o que o telemóvel vai pedir.
       security:
@@ -4292,7 +4292,7 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '422': { description: '`WRONG_PROVIDER`, `AMOUNT_TOO_LOW`, `AMOUNT_TOO_HIGH`.' }
 
-  /ledger/v1/deposits/{id}:
+  /v1/deposits/{id}:
     get:
       tags: [Depósitos]
       summary: Ler um depósito
@@ -4313,7 +4313,7 @@ paths:
                   data: { $ref: '#/components/schemas/Deposit' }
         '404': { $ref: '#/components/responses/NotFound' }
 
-  /ledger/v1/deposits/{id}/cancel:
+  /v1/deposits/{id}/cancel:
     post:
       tags: [Depósitos]
       summary: Cancelar um carregamento por aprovar
@@ -4341,7 +4341,7 @@ paths:
   # ==========================================================================
   # Webhooks
   # ==========================================================================
-  /ledger/v1/webhook-subscriptions:
+  /v1/webhook-subscriptions:
     post:
       tags: [Webhooks]
       summary: Subscrever eventos
@@ -4423,7 +4423,7 @@ paths:
         '400': { $ref: '#/components/responses/ValidationError' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/webhook-subscriptions/{id}:
+  /v1/webhook-subscriptions/{id}:
     delete:
       tags: [Webhooks]
       summary: Desligar uma subscrição
@@ -4450,7 +4450,7 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { description: '`SUBSCRIPTION_NOT_FOUND`.' }
 
-  /ledger/v1/webhook-subscriptions/{id}/rotate-secret:
+  /v1/webhook-subscriptions/{id}/rotate-secret:
     post:
       tags: [Webhooks]
       summary: Rodar o segredo de assinatura
@@ -4496,7 +4496,7 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { description: '`SUBSCRIPTION_NOT_FOUND` — não existe, não é sua ou está desactivada.' }
 
-  /ledger/v1/webhook-subscriptions/deliveries/{deliveryId}/attempts:
+  /v1/webhook-subscriptions/deliveries/{deliveryId}/attempts:
     get:
       tags: [Webhooks]
       summary: Tentativas de uma entrega
@@ -4526,7 +4526,7 @@ paths:
                         items: { $ref: '#/components/schemas/WebhookDeliveryAttempt' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/refunds:
+  /v1/refunds:
     get:
       tags: [Reembolsos]
       summary: Listar os reembolsos do negócio
@@ -4557,7 +4557,7 @@ paths:
                       nextCursor: { type: [string, 'null'] }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/refunds/{id}:
+  /v1/refunds/{id}:
     get:
       tags: [Reembolsos]
       summary: Ler um reembolso
@@ -4577,7 +4577,7 @@ paths:
                   data: { $ref: '#/components/schemas/Refund' }
         '404': { description: '`REFUND_NOT_FOUND` — não existe ou é de outro negócio.' }
 
-  /ledger/v1/refunds/{id}/approve:
+  /v1/refunds/{id}/approve:
     post:
       tags: [Reembolsos]
       summary: Aprovar um reembolso à espera (1.11)
@@ -4612,7 +4612,7 @@ paths:
         '409': { description: '`REFUND_NOT_AWAITING_APPROVAL` — já foi aprovado, cancelado ou nunca precisou.' }
         '422': { description: '`MERCHANT_INSUFFICIENT_BALANCE` — o reembolso fica `failed`.' }
 
-  /ledger/v1/refunds/{id}/cancel:
+  /v1/refunds/{id}/cancel:
     post:
       tags: [Reembolsos]
       summary: Cancelar um reembolso à espera de aprovação (1.11)
@@ -4643,7 +4643,7 @@ paths:
         '404': { description: '`REFUND_NOT_FOUND`.' }
         '409': { description: '`REFUND_NOT_AWAITING_APPROVAL`.' }
 
-  /ledger/v1/merchants/{merchantId}/refund-policy:
+  /v1/merchants/{merchantId}/refund-policy:
     parameters:
       - $ref: '#/components/parameters/MerchantIdPath'
     get:
@@ -4696,7 +4696,7 @@ paths:
         '400': { description: '`VALIDATION_ERROR` — limiar não positivo ou ilegível.' }
         '403': { description: '`INSUFFICIENT_ROLE` ou `FORBIDDEN`.' }
 
-  /ledger/v1/webhook-subscriptions/{id}/test:
+  /v1/webhook-subscriptions/{id}/test:
     post:
       tags: [Webhooks]
       summary: Enviar um aviso de teste
@@ -4747,7 +4747,7 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { description: '`SUBSCRIPTION_NOT_FOUND`.' }
 
-  /ledger/v1/webhook-subscriptions/deliveries:
+  /v1/webhook-subscriptions/deliveries:
     get:
       tags: [Webhooks]
       summary: Histórico de entregas
@@ -4787,7 +4787,7 @@ paths:
         '400': { $ref: '#/components/responses/ValidationError' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/webhook-subscriptions/deliveries/export:
+  /v1/webhook-subscriptions/deliveries/export:
     get:
       tags: [Webhooks]
       summary: Exportar o histórico de entregas (CSV)
@@ -4812,7 +4812,7 @@ paths:
         '400': { $ref: '#/components/responses/ValidationError' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/webhook-subscriptions/deliveries/{deliveryId}/retry:
+  /v1/webhook-subscriptions/deliveries/{deliveryId}/retry:
     post:
       tags: [Webhooks]
       summary: Repetir uma entrega
@@ -4862,7 +4862,7 @@ paths:
   # ==========================================================================
   # Dinheiro do negócio (§48)
   # ==========================================================================
-  /ledger/v1/merchants/{merchantId}/balance:
+  /v1/merchants/{merchantId}/balance:
     get:
       tags: [Dinheiro do negócio]
       summary: Saldo da conta operacional
@@ -4890,7 +4890,7 @@ paths:
         '404': { description: '`MERCHANT_NOT_FOUND`.' }
         '409': { description: '`MERCHANT_ACCOUNT_NOT_PROVISIONED` — activação por concluir.' }
 
-  /ledger/v1/merchants/{merchantId}/payments:
+  /v1/merchants/{merchantId}/payments:
     get:
       tags: [Dinheiro do negócio]
       summary: Pagamentos recebidos
@@ -4959,7 +4959,7 @@ paths:
         '404': { description: '`MERCHANT_NOT_FOUND`.' }
         '409': { description: '`MERCHANT_ACCOUNT_NOT_PROVISIONED`.' }
 
-  /ledger/v1/merchants/{merchantId}/payments/summary:
+  /v1/merchants/{merchantId}/payments/summary:
     get:
       tags: [Dinheiro do negócio]
       summary: Resumo e análise dos pagamentos
@@ -4995,7 +4995,7 @@ paths:
         '400': { $ref: '#/components/responses/ValidationError' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/merchants/{merchantId}/payments/export:
+  /v1/merchants/{merchantId}/payments/export:
     get:
       tags: [Dinheiro do negócio]
       summary: Exportar os pagamentos em CSV
@@ -5051,7 +5051,7 @@ paths:
           description: '`VALIDATION_ERROR`, ou `EXPORT_TOO_LARGE` — mais de 10 000 pagamentos; escolha um período mais curto.'
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/merchants/{merchantId}/payments/{id}:
+  /v1/merchants/{merchantId}/payments/{id}:
     get:
       tags: [Dinheiro do negócio]
       summary: Um pagamento recebido, com os reembolsos
@@ -5081,7 +5081,7 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { description: '`PAYMENT_NOT_FOUND` — também para um pagamento de outro negócio.' }
 
-  /ledger/v1/merchants/{merchantId}/refunds:
+  /v1/merchants/{merchantId}/refunds:
     get:
       tags: [Dinheiro do negócio]
       summary: Reembolsos dos pagamentos recebidos
@@ -5117,7 +5117,7 @@ paths:
         '404': { description: '`MERCHANT_NOT_FOUND`.' }
         '409': { description: '`MERCHANT_ACCOUNT_NOT_PROVISIONED`.' }
 
-  /ledger/v1/merchants/{merchantId}/transfers:
+  /v1/merchants/{merchantId}/transfers:
     parameters:
       - $ref: '#/components/parameters/MerchantIdPath'
     get:
@@ -5191,7 +5191,7 @@ paths:
         '422': { description: '`INSUFFICIENT_BALANCE`, `TRANSFER_OVER_PER_OPERATION` (acima do tecto por operação).' }
         '503': { description: '`BUSINESS_PAYOUTS_NOT_CONFIGURED`.' }
 
-  /ledger/v1/merchants/{merchantId}/transfers/{transferId}:
+  /v1/merchants/{merchantId}/transfers/{transferId}:
     parameters:
       - $ref: '#/components/parameters/MerchantIdPath'
       - name: transferId
@@ -5216,7 +5216,7 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { description: '`TRANSFER_NOT_FOUND`.' }
 
-  /ledger/v1/merchants/{merchantId}/transfers/{transferId}/cancel:
+  /v1/merchants/{merchantId}/transfers/{transferId}/cancel:
     parameters:
       - $ref: '#/components/parameters/MerchantIdPath'
       - name: transferId
@@ -5242,7 +5242,7 @@ paths:
         '404': { description: '`BUSINESS_PAYOUT_NOT_FOUND`.' }
         '409': { description: '`BUSINESS_PAYOUT_CLOSED` (já não espera aprovação).' }
 
-  /ledger/v1/merchants/{merchantId}/recipients/resolve:
+  /v1/merchants/{merchantId}/recipients/resolve:
     parameters:
       - $ref: '#/components/parameters/MerchantIdPath'
     post:
@@ -5272,7 +5272,7 @@ paths:
                   data: { $ref: '#/components/schemas/RecipientResolution' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/merchants/{merchantId}/settlement:
+  /v1/merchants/{merchantId}/settlement:
     parameters:
       - $ref: '#/components/parameters/MerchantIdPath'
     get:
@@ -5334,7 +5334,7 @@ paths:
         '403': { description: '`INSUFFICIENT_SCOPE` (uma chave), `INSUFFICIENT_ROLE`, `OWNER_REQUIRED`.' }
         '409': { description: '`TX_TOKEN_USED`.' }
 
-  /ledger/v1/merchants/{merchantId}/payouts/schedule:
+  /v1/merchants/{merchantId}/payouts/schedule:
     put:
       tags: [Dinheiro do negócio]
       summary: Levantamento automático semanal (só pessoas)
@@ -5368,7 +5368,7 @@ paths:
         '400': { $ref: '#/components/responses/ValidationError' }
         '403': { description: '`INSUFFICIENT_SCOPE` (uma chave), `INSUFFICIENT_ROLE`.' }
 
-  /ledger/v1/merchants/{merchantId}/payouts:
+  /v1/merchants/{merchantId}/payouts:
     parameters:
       - $ref: '#/components/parameters/MerchantIdPath'
     get:
@@ -5436,7 +5436,7 @@ paths:
         '409': { description: '`NO_BANK_ACCOUNT`, `MERCHANT_NOT_ACTIVE`, `IDEMPOTENCY_KEY_REUSED`, `PAYOUT_FAILED`, `TX_TOKEN_USED`.' }
         '422': { description: '`INSUFFICIENT_BALANCE`, `AMOUNT_NOT_AUTHORIZABLE`.' }
 
-  /ledger/v1/merchants/{merchantId}/payouts/{payoutId}:
+  /v1/merchants/{merchantId}/payouts/{payoutId}:
     get:
       tags: [Dinheiro do negócio]
       summary: Um levantamento
@@ -5470,7 +5470,7 @@ paths:
   # estiver activo. Ler: payments:read (toda a equipa); escrever:
   # payments:write (dono, administrador, programador).
   # ==========================================================================
-  /ledger/v1/merchants/{merchantId}/payment-links:
+  /v1/merchants/{merchantId}/payment-links:
     get:
       tags: [Catálogo do negócio]
       summary: 'Links de pagamento do negócio (do mais recente)'
@@ -5512,7 +5512,7 @@ paths:
         '409': { description: '`MERCHANT_ACCOUNT_NOT_PROVISIONED`.' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/merchants/{merchantId}/products:
+  /v1/merchants/{merchantId}/products:
     get:
       tags: [Catálogo do negócio]
       summary: 'Produtos e serviços (com variantes e stock)'
@@ -5552,7 +5552,7 @@ paths:
         '400': { $ref: '#/components/responses/ValidationError' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/merchants/{merchantId}/products/import:
+  /v1/merchants/{merchantId}/products/import:
     post:
       tags: [Catálogo do negócio]
       summary: 'Importar produtos de um CSV (nome; preço; stock; tipo[; descrição])'
@@ -5578,7 +5578,7 @@ paths:
         '413': { description: '`IMPORT_TOO_LARGE`.' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/merchants/{merchantId}/products/{productId}:
+  /v1/merchants/{merchantId}/products/{productId}:
     get:
       tags: [Catálogo do negócio]
       summary: 'Um produto'
@@ -5620,7 +5620,7 @@ paths:
         '404': { description: '`PRODUCT_NOT_FOUND`.' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/merchants/{merchantId}/products/{productId}/variants:
+  /v1/merchants/{merchantId}/products/{productId}/variants:
     put:
       tags: [Catálogo do negócio]
       summary: 'Opções e variantes (todas as combinações, até 3 opções e 100 variantes)'
@@ -5645,7 +5645,7 @@ paths:
         '404': { description: '`PRODUCT_NOT_FOUND`.' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/merchants/{merchantId}/pages:
+  /v1/merchants/{merchantId}/pages:
     get:
       tags: [Catálogo do negócio]
       summary: 'Páginas de venda (checkout com produtos e página da loja)'
@@ -5686,7 +5686,7 @@ paths:
         '404': { description: '`PRODUCT_NOT_FOUND` — um produto de outro negócio.' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/merchants/{merchantId}/pages/{pageId}:
+  /v1/merchants/{merchantId}/pages/{pageId}:
     get:
       tags: [Catálogo do negócio]
       summary: 'Uma página de venda'
@@ -5715,7 +5715,7 @@ paths:
         '404': { description: '`PAGE_NOT_FOUND`.' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/merchants/{merchantId}/customers:
+  /v1/merchants/{merchantId}/customers:
     get:
       tags: [Catálogo do negócio]
       summary: 'Clientes — derivados dos pagamentos concluídos'
@@ -5729,7 +5729,7 @@ paths:
         '200': { description: '{items: [{id (opaco, cus_…), name, nameMasked, phone, email, consent, hasWallet, count, total, last}], truncated, mode}. O que quem pagou escreveu para o negócio sai inteiro (consent); quem só pagou com a carteira sai com o nome mascarado e sem telefone; nunca a conta.' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/merchants/{merchantId}/overview:
+  /v1/merchants/{merchantId}/overview:
     get:
       tags: [Catálogo do negócio]
       summary: 'O Início: recebido hoje e no mês, taxas, últimos pagamentos, e o saldo a quem tem settlement:read'
@@ -5742,7 +5742,7 @@ paths:
         '200': { description: '{merchant{id,name,status,city,verified}, mode, balance|null, today{amount,count}, month{amount,fees,count}, subscriptions: null, latest[{id, displayId, customer, what, source, method, amount, fee, net, refunded, status, refundStatus, createdAt}]}' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/merchants/{merchantId}/checklist:
+  /v1/merchants/{merchantId}/checklist:
     get:
       tags: [Catálogo do negócio]
       summary: 'Os passos do arranque que o ledger sabe (conta escolhida, primeiro produto, primeiro link)'
@@ -5755,7 +5755,7 @@ paths:
         '200': { description: '{merchantStatus, verified, payout, product, link, canEditSettlement} — a empresa (candidatura) lê-se em /auth/api/v1/merchant-applications/me.' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/merchants/{merchantId}/reports/sales:
+  /v1/merchants/{merchantId}/reports/sales:
     get:
       tags: [Dinheiro do negócio]
       summary: As vendas de um período, por canal e por intervalo
@@ -5775,7 +5775,7 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { description: '`MERCHANT_NOT_FOUND`.' }
 
-  /ledger/v1/merchants/{merchantId}/checkouts:
+  /v1/merchants/{merchantId}/checkouts:
     get:
       tags: [Dinheiro do negócio]
       summary: Os links de pagamento (checkouts) do negócio, com as vendas
@@ -5788,7 +5788,7 @@ paths:
         '200': { description: '{items: [{id, title, description, amount, methods, redirectUrl, active, disabledAt, listed, paymentsCount, gross, net, createdAt}]}' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/merchants/{merchantId}/checkouts/{checkoutId}:
+  /v1/merchants/{merchantId}/checkouts/{checkoutId}:
     get:
       tags: [Dinheiro do negócio]
       summary: Um link de pagamento do negócio
@@ -5802,7 +5802,7 @@ paths:
         '200': { description: O checkout com as vendas. }
         '404': { description: '`CHECKOUT_NOT_FOUND` (também o de outro negócio).' }
 
-  /ledger/v1/merchants/{merchantId}/checkouts/{checkoutId}/disable:
+  /v1/merchants/{merchantId}/checkouts/{checkoutId}/disable:
     post:
       tags: [Dinheiro do negócio]
       summary: Desligar um link de pagamento (deixa de se pagar em todos os meios — 410 CHECKOUT_DISABLED)
@@ -5816,7 +5816,7 @@ paths:
         '200': { description: O checkout com active=false. }
         '404': { description: '`CHECKOUT_NOT_FOUND`.' }
 
-  /ledger/v1/merchants/{merchantId}/checkouts/{checkoutId}/enable:
+  /v1/merchants/{merchantId}/checkouts/{checkoutId}/enable:
     post:
       tags: [Dinheiro do negócio]
       summary: Voltar a ligar um link de pagamento
@@ -5830,7 +5830,7 @@ paths:
         '200': { description: O checkout com active=true. }
         '404': { description: '`CHECKOUT_NOT_FOUND`.' }
 
-  /ledger/v1/merchants/{merchantId}/storefront/items:
+  /v1/merchants/{merchantId}/storefront/items:
     get:
       tags: [Dinheiro do negócio]
       summary: Os artigos da montra (visíveis e escondidos)
@@ -5869,7 +5869,7 @@ paths:
         '400': { $ref: '#/components/responses/ValidationError' }
         '409': { description: '`MERCHANT_NOT_ACTIVE`.' }
 
-  /ledger/v1/merchants/{merchantId}/storefront/items/{itemId}:
+  /v1/merchants/{merchantId}/storefront/items/{itemId}:
     patch:
       tags: [Dinheiro do negócio]
       summary: Mudar um artigo (nome, descrição, preço ou foto criam um checkout novo; o antigo fica com as vendas)
@@ -5903,7 +5903,7 @@ paths:
   # Faturação (§54) — handlers_billing.go, billingAccess: uma chave do próprio
   # negócio com o escopo, ou uma pessoa da equipa (o papel decide).
   # ==========================================================================
-  /ledger/v1/merchants/{merchantId}/invoices:
+  /v1/merchants/{merchantId}/invoices:
     get:
       tags: [Faturação]
       summary: Faturas do negócio
@@ -6016,7 +6016,7 @@ paths:
         '409': { description: '`IDEMPOTENCY_KEY_REUSED`, `MERCHANT_ACCOUNT_NOT_PROVISIONED`.' }
         '422': { description: '`MERCHANT_CANNOT_RECEIVE`.' }
 
-  /ledger/v1/merchants/{merchantId}/invoices/{id}:
+  /v1/merchants/{merchantId}/invoices/{id}:
     get:
       tags: [Faturação]
       summary: Uma fatura
@@ -6042,7 +6042,7 @@ paths:
         '503': { description: '`BILLING_NOT_CONFIGURED`.' }
         '404': { description: '`INVOICE_NOT_FOUND` (também a de outro negócio).' }
 
-  /ledger/v1/merchants/{merchantId}/invoices/{id}/pdf:
+  /v1/merchants/{merchantId}/invoices/{id}/pdf:
     get:
       tags: [Faturação]
       summary: A fatura em PDF
@@ -6064,7 +6064,7 @@ paths:
         '503': { description: '`BILLING_NOT_CONFIGURED`.' }
         '404': { description: '`INVOICE_NOT_FOUND`.' }
 
-  /ledger/v1/merchants/{merchantId}/invoices/{id}/{action}:
+  /v1/merchants/{merchantId}/invoices/{id}/{action}:
     post:
       tags: [Faturação]
       summary: Enviar, lembrar ou anular uma fatura
@@ -6110,7 +6110,7 @@ paths:
         '409': { description: '`NOT_DRAFT`, `NOT_OPEN`, `REMINDED_RECENTLY`, `INVOICE_PAID`, `PAYMENT_IN_PROGRESS`.' }
         '410': { description: '`INVOICE_VOID`.' }
 
-  /ledger/v1/merchants/{merchantId}/plans:
+  /v1/merchants/{merchantId}/plans:
     get:
       tags: [Faturação]
       summary: Planos de subscrição, com os números
@@ -6180,7 +6180,7 @@ paths:
         '403': { description: '`FORBIDDEN` (outro negócio), `INSUFFICIENT_SCOPE` (chave sem o escopo) ou `INSUFFICIENT_ROLE` (papel da pessoa).' }
         '503': { description: '`BILLING_NOT_CONFIGURED`.' }
 
-  /ledger/v1/merchants/{merchantId}/plans/{id}:
+  /v1/merchants/{merchantId}/plans/{id}:
     patch:
       tags: [Faturação]
       summary: Mudar um plano
@@ -6241,7 +6241,7 @@ paths:
         '404': { description: '`PLAN_NOT_FOUND`.' }
         '409': { description: '`PLAN_HAS_SUBSCRIBERS`.' }
 
-  /ledger/v1/merchants/{merchantId}/billing-settings:
+  /v1/merchants/{merchantId}/billing-settings:
     get:
       tags: [Faturação]
       summary: As regras do portal do assinante
@@ -6293,7 +6293,7 @@ paths:
         '403': { description: '`FORBIDDEN` (outro negócio), `INSUFFICIENT_SCOPE` (chave sem o escopo) ou `INSUFFICIENT_ROLE` (papel da pessoa).' }
         '503': { description: '`BILLING_NOT_CONFIGURED`.' }
 
-  /ledger/v1/merchants/{merchantId}/subscriptions:
+  /v1/merchants/{merchantId}/subscriptions:
     get:
       tags: [Faturação]
       summary: Subscrições dos clientes
@@ -6338,7 +6338,7 @@ paths:
         '403': { description: '`FORBIDDEN` (outro negócio), `INSUFFICIENT_SCOPE` (chave sem o escopo) ou `INSUFFICIENT_ROLE` (papel da pessoa).' }
         '503': { description: '`BILLING_NOT_CONFIGURED`.' }
 
-  /ledger/v1/merchants/{merchantId}/subscriptions/{id}:
+  /v1/merchants/{merchantId}/subscriptions/{id}:
     get:
       tags: [Faturação]
       summary: Uma subscrição, com as cobranças
@@ -6364,7 +6364,7 @@ paths:
         '503': { description: '`BILLING_NOT_CONFIGURED`.' }
         '404': { description: '`SUBSCRIPTION_NOT_FOUND`.' }
 
-  /ledger/v1/merchants/{merchantId}/subscriptions/{id}/{action}:
+  /v1/merchants/{merchantId}/subscriptions/{id}/{action}:
     post:
       tags: [Faturação]
       summary: Agir sobre uma subscrição
@@ -6410,11 +6410,11 @@ paths:
 
   # A API das subscrições para a app do integrador (2026-10-11): a sessão de
   # assinatura e os atalhos sem {merchantId}, com o negócio da chave sk_.
-  /ledger/v1/merchants/{merchantId}/subscription-checkouts:
+  /v1/merchants/{merchantId}/subscription-checkouts:
     post:
       tags: [Faturação]
       summary: Sessão de assinatura (com o negócio no caminho)
-      description: O mesmo que `POST /ledger/v1/subscription-checkouts`, para uma pessoa da equipa (o painel) ou uma chave do negócio.
+      description: O mesmo que `POST /v1/subscription-checkouts`, para uma pessoa da equipa (o painel) ou uma chave do negócio.
       security:
         - apiKey: [payments:write]
         - userJwt: []
@@ -6428,7 +6428,7 @@ paths:
         '403': { description: '`FORBIDDEN`, `INSUFFICIENT_SCOPE` ou `INSUFFICIENT_ROLE`.' }
         '404': { description: '`PLAN_NOT_FOUND` (o plano não é deste negócio).' }
 
-  /ledger/v1/subscription-plans:
+  /v1/subscription-plans:
     post:
       tags: [Faturação]
       summary: Criar um plano de subscrição
@@ -6517,7 +6517,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: '`INSUFFICIENT_SCOPE`.' }
 
-  /ledger/v1/subscription-plans/{id}:
+  /v1/subscription-plans/{id}:
     get:
       tags: [Faturação]
       summary: Consultar um plano de subscrição
@@ -6567,7 +6567,7 @@ paths:
     delete:
       tags: [Faturação]
       summary: Arquivar um plano de subscrição
-      description: O mesmo que `POST /ledger/v1/subscription-plans/{id}/archive`. Nada se apaga.
+      description: O mesmo que `POST /v1/subscription-plans/{id}/archive`. Nada se apaga.
       security:
         - apiKey: [payments:write]
       parameters:
@@ -6578,7 +6578,7 @@ paths:
         '403': { description: '`INSUFFICIENT_SCOPE`.' }
         '404': { description: '`PLAN_NOT_FOUND`.' }
 
-  /ledger/v1/subscription-plans/{id}/archive:
+  /v1/subscription-plans/{id}/archive:
     post:
       tags: [Faturação]
       summary: Arquivar um plano de subscrição
@@ -6598,7 +6598,7 @@ paths:
         '403': { description: '`INSUFFICIENT_SCOPE`.' }
         '404': { description: '`PLAN_NOT_FOUND`.' }
 
-  /ledger/v1/subscription-plans/{id}/versions:
+  /v1/subscription-plans/{id}/versions:
     get:
       tags: [Faturação]
       summary: Histórico das condições de um plano
@@ -6630,7 +6630,7 @@ paths:
         '403': { description: '`INSUFFICIENT_SCOPE`.' }
         '404': { description: '`PLAN_NOT_FOUND`.' }
 
-  /ledger/v1/subscription-checkouts:
+  /v1/subscription-checkouts:
     post:
       tags: [Faturação]
       summary: Sessão de assinatura para um cliente da sua app
@@ -6653,11 +6653,11 @@ paths:
         '403': { description: '`INSUFFICIENT_SCOPE`.' }
         '404': { description: '`PLAN_NOT_FOUND`.' }
 
-  /ledger/v1/subscriptions:
+  /v1/subscriptions:
     get:
       tags: [Faturação]
       summary: Subscrições do negócio da chave
-      description: O mesmo que `GET /ledger/v1/merchants/{merchantId}/subscriptions`, com o negócio da chave `sk_`.
+      description: O mesmo que `GET /v1/merchants/{merchantId}/subscriptions`, com o negócio da chave `sk_`.
       security:
         - apiKey: [payments:read]
       parameters:
@@ -6686,7 +6686,7 @@ paths:
         '400': { description: '`MERCHANT_ID_REQUIRED` (sem chave do negócio).' }
         '401': { $ref: '#/components/responses/Unauthorized' }
 
-  /ledger/v1/subscriptions/{id}:
+  /v1/subscriptions/{id}:
     get:
       tags: [Faturação]
       summary: Uma subscrição do negócio da chave
@@ -6707,7 +6707,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { description: '`SUBSCRIPTION_NOT_FOUND`.' }
 
-  /ledger/v1/subscriptions/{id}/{action}:
+  /v1/subscriptions/{id}/{action}:
     post:
       tags: [Faturação]
       summary: Agir sobre uma subscrição do negócio da chave
@@ -6745,7 +6745,7 @@ paths:
         '404': { description: '`SUBSCRIPTION_NOT_FOUND`, `PLAN_NOT_FOUND`, ou uma acção desconhecida.' }
         '409': { description: '`SUBSCRIPTION_CANCELED`, `SUBSCRIPTION_PAUSED`, `CHARGE_IN_PROGRESS`, `NOTHING_DUE`, `ALREADY_PAUSED`, `NOT_PAUSED`, `SAME_PLAN`, `FIXED_PLAN`.' }
 
-  /ledger/v1/fx/rates:
+  /v1/fx/rates:
     get:
       tags: [Câmbio]
       summary: A taxa mais recente de um par
@@ -6771,7 +6771,7 @@ paths:
                       - type: 'null'
         '400': { $ref: '#/components/responses/ValidationError' }
 
-  /ledger/v1/fx/quote:
+  /v1/fx/quote:
     post:
       tags: [Câmbio]
       summary: Cotar uma conversão entre duas contas suas
@@ -6795,7 +6795,7 @@ paths:
         '400': { description: '`VALIDATION_ERROR`, `FX_PAIR_NOT_SUPPORTED`, `FX_AMOUNT_TOO_SMALL`, `FROM_ACCOUNT_CURRENCY_MISMATCH`, `CURRENCY_NOT_SUPPORTED`.' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/fx/convert:
+  /v1/fx/convert:
     post:
       tags: [Câmbio]
       summary: Converter entre duas contas suas
@@ -6829,7 +6829,7 @@ paths:
   # ==========================================================================
   # Loja
   # ==========================================================================
-  /ledger/v1/merchant-stores:
+  /v1/merchant-stores:
     get:
       tags: [Loja]
       summary: As lojas do portador
@@ -6846,7 +6846,7 @@ paths:
                     type: array
                     items: { $ref: '#/components/schemas/MerchantStoreRef' }
 
-  /ledger/v1/merchant-stores/me:
+  /v1/merchant-stores/me:
     get:
       tags: [Loja]
       summary: A (primeira) loja do portador
@@ -6862,7 +6862,7 @@ paths:
                   data: { $ref: '#/components/schemas/MerchantStoreRef' }
         '404': { description: '`MERCHANT_NOT_FOUND` — o portador não tem loja.' }
 
-  /ledger/v1/merchant-stores/admin/overview:
+  /v1/merchant-stores/admin/overview:
     get:
       tags: [Loja]
       summary: Painel de todas as lojas do portador
@@ -6888,7 +6888,7 @@ paths:
                             lowStockCount: { type: integer }
                       generatedAt: { type: string, format: date-time }
 
-  /ledger/v1/merchant-stores/admin/consolidated-report:
+  /v1/merchant-stores/admin/consolidated-report:
     get:
       tags: [Loja]
       summary: Relatório consolidado das lojas
@@ -6917,28 +6917,28 @@ paths:
                           lowStockCount: { type: integer }
                       generatedAt: { type: string, format: date-time }
 
-  /ledger/v1/merchant-stores/admin/consolidated-report/export:
+  /v1/merchant-stores/admin/consolidated-report/export:
     get:
       tags: [Loja]
       summary: Relatório consolidado (CSV)
       responses:
         '200': { $ref: '#/components/responses/Csv' }
 
-  /ledger/v1/merchant-stores/admin/coupons/export:
+  /v1/merchant-stores/admin/coupons/export:
     get:
       tags: [Loja]
       summary: Cupões de todas as lojas (CSV)
       responses:
         '200': { $ref: '#/components/responses/Csv' }
 
-  /ledger/v1/merchant-stores/admin/inventory/export:
+  /v1/merchant-stores/admin/inventory/export:
     get:
       tags: [Loja]
       summary: Stock de todas as lojas (CSV)
       responses:
         '200': { $ref: '#/components/responses/Csv' }
 
-  /ledger/v1/merchant-stores/{merchantAccountId}/checkouts:
+  /v1/merchant-stores/{merchantAccountId}/checkouts:
     post:
       tags: [Loja]
       summary: Criar um artigo (checkout) da loja
@@ -6980,7 +6980,7 @@ paths:
         '400': { $ref: '#/components/responses/ValidationError' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/merchant-stores/{merchantAccountId}/listings:
+  /v1/merchant-stores/{merchantAccountId}/listings:
     parameters:
       - $ref: '#/components/parameters/MerchantAccountIdPath'
     post:
@@ -7031,7 +7031,7 @@ paths:
                     items: { $ref: '#/components/schemas/StoreListing' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/merchant-stores/{merchantAccountId}/listings/bulk:
+  /v1/merchant-stores/{merchantAccountId}/listings/bulk:
     post:
       tags: [Loja]
       summary: Publicar vários checkouts (ou mudar a ordem)
@@ -7076,7 +7076,7 @@ paths:
         '400': { $ref: '#/components/responses/ValidationError' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/merchant-stores/{merchantAccountId}/listings/{listingId}:
+  /v1/merchant-stores/{merchantAccountId}/listings/{listingId}:
     delete:
       tags: [Loja]
       summary: Tirar um artigo da montra
@@ -7101,7 +7101,7 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { description: '`LISTING_NOT_FOUND`.' }
 
-  /ledger/v1/merchant-stores/{merchantAccountId}/listings/{listingId}/inventory:
+  /v1/merchant-stores/{merchantAccountId}/listings/{listingId}/inventory:
     patch:
       tags: [Loja]
       summary: Stock de um artigo
@@ -7137,7 +7137,7 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { description: '`LISTING_NOT_FOUND`.' }
 
-  /ledger/v1/merchant-stores/{merchantAccountId}/branding:
+  /v1/merchant-stores/{merchantAccountId}/branding:
     parameters:
       - $ref: '#/components/parameters/MerchantAccountIdPath'
     get:
@@ -7182,7 +7182,7 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { description: '`MERCHANT_NOT_FOUND`.' }
 
-  /ledger/v1/merchant-stores/{merchantAccountId}/analytics:
+  /v1/merchant-stores/{merchantAccountId}/analytics:
     get:
       tags: [Loja]
       summary: Números da loja
@@ -7203,7 +7203,7 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { description: '`MERCHANT_NOT_FOUND`.' }
 
-  /ledger/v1/merchant-stores/{merchantAccountId}/analytics/export:
+  /v1/merchant-stores/{merchantAccountId}/analytics/export:
     get:
       tags: [Loja]
       summary: Números da loja (CSV)
@@ -7216,7 +7216,7 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { description: '`MERCHANT_NOT_FOUND`.' }
 
-  /ledger/v1/merchant-stores/{merchantAccountId}/inventory:
+  /v1/merchant-stores/{merchantAccountId}/inventory:
     get:
       tags: [Loja]
       summary: Stock dos artigos
@@ -7238,7 +7238,7 @@ paths:
                     items: { $ref: '#/components/schemas/ListingInventory' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/merchant-stores/{merchantAccountId}/inventory/export:
+  /v1/merchant-stores/{merchantAccountId}/inventory/export:
     get:
       tags: [Loja]
       summary: Stock dos artigos (CSV)
@@ -7250,7 +7250,7 @@ paths:
         '200': { $ref: '#/components/responses/Csv' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/merchant-stores/{merchantAccountId}/inventory/alerts:
+  /v1/merchant-stores/{merchantAccountId}/inventory/alerts:
     get:
       tags: [Loja]
       summary: Artigos com stock baixo
@@ -7270,7 +7270,7 @@ paths:
                   data: { $ref: '#/components/schemas/LowStockAlerts' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/merchant-stores/{merchantAccountId}/inventory/bulk:
+  /v1/merchant-stores/{merchantAccountId}/inventory/bulk:
     patch:
       tags: [Loja]
       summary: Stock de vários artigos
@@ -7315,7 +7315,7 @@ paths:
         '400': { $ref: '#/components/responses/ValidationError' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/merchant-stores/{merchantAccountId}/inventory/import:
+  /v1/merchant-stores/{merchantAccountId}/inventory/import:
     post:
       tags: [Loja]
       summary: Importar o stock de um CSV
@@ -7358,7 +7358,7 @@ paths:
         '400': { $ref: '#/components/responses/ValidationError' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/merchant-stores/{merchantAccountId}/coupons:
+  /v1/merchant-stores/{merchantAccountId}/coupons:
     parameters:
       - $ref: '#/components/parameters/MerchantAccountIdPath'
     post:
@@ -7402,7 +7402,7 @@ paths:
                     items: { $ref: '#/components/schemas/Coupon' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/merchant-stores/{merchantAccountId}/coupons/bulk:
+  /v1/merchant-stores/{merchantAccountId}/coupons/bulk:
     post:
       tags: [Loja]
       summary: Criar vários cupões (lista ou CSV)
@@ -7445,7 +7445,7 @@ paths:
         '400': { $ref: '#/components/responses/ValidationError' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/merchant-stores/{merchantAccountId}/coupons/report:
+  /v1/merchant-stores/{merchantAccountId}/coupons/report:
     get:
       tags: [Loja]
       summary: Relatório de cupões
@@ -7465,7 +7465,7 @@ paths:
                   data: { $ref: '#/components/schemas/CouponReport' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/merchant-stores/{merchantAccountId}/coupons/report/export:
+  /v1/merchant-stores/{merchantAccountId}/coupons/report/export:
     get:
       tags: [Loja]
       summary: Relatório de cupões (CSV)
@@ -7477,7 +7477,7 @@ paths:
         '200': { $ref: '#/components/responses/Csv' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/merchant-stores/{merchantAccountId}/coupons/{couponId}:
+  /v1/merchant-stores/{merchantAccountId}/coupons/{couponId}:
     delete:
       tags: [Loja]
       summary: Desactivar um cupão
@@ -7502,7 +7502,7 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { description: '`COUPON_NOT_FOUND`.' }
 
-  /ledger/v1/merchant-stores/{merchantAccountId}/fx-report:
+  /v1/merchant-stores/{merchantAccountId}/fx-report:
     get:
       tags: [Loja]
       summary: Relatório de câmbio da loja
@@ -7522,7 +7522,7 @@ paths:
                   data: { $ref: '#/components/schemas/FxReport' }
         '403': { $ref: '#/components/responses/Forbidden' }
 
-  /ledger/v1/merchant-stores/{merchantAccountId}/fx-report/export:
+  /v1/merchant-stores/{merchantAccountId}/fx-report/export:
     get:
       tags: [Loja]
       summary: Relatório de câmbio da loja (CSV)

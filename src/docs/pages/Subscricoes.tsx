@@ -19,7 +19,7 @@ export default function Subscricoes() {
           <P>
             Ou pela API, com a chave <C>sk_</C> do negócio. São os mesmos planos: o que cria aqui aparece no painel.
           </P>
-          <Code lang="curl">{`curl -X POST ${API}/ledger/v1/subscription-plans \\
+          <Code lang="curl">{`curl -X POST ${API}/v1/subscription-plans \\
   -H "Authorization: Bearer $WAZAPAY_SECRET_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{
@@ -38,7 +38,7 @@ export default function Subscricoes() {
             Quando o cliente escolhe o plano na sua app, o seu servidor cria uma sessão com o id dele na sua app (<C>customerRef</C>) e manda-o para o <C>url</C>.
             A página já vem com o plano e os dados do cliente.
           </P>
-          <Endpoint method="POST" path="/ledger/v1/subscription-checkouts" />
+          <Endpoint method="POST" path="/v1/subscription-checkouts" />
           <Params
             items={[
               { name: 'planId', type: 'uuid', required: true, children: 'O plano.' },
@@ -53,7 +53,7 @@ export default function Subscricoes() {
           />
           <Code
             tabs={{
-              curl: `curl ${API}/ledger/v1/subscription-checkouts \\
+              curl: `curl ${API}/v1/subscription-checkouts \\
   -H "Authorization: Bearer $WAZAPAY_SECRET_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{
@@ -106,14 +106,14 @@ header('Location: ' . $sessao['url'], true, 303);`,
               [<C>subscription.activated</C>, 'Dar acesso ao customerRef.'],
               [<C>subscription.renewed</C>, 'Manter (o período seguinte está pago).'],
               [<C>subscription.payment_failed</C>, <>Avisar o cliente; a WazaPay volta a tentar. <C>data.payUrl</C> é a página para ele pagar.</>],
-              [<C>subscription.updated</C>, <>Sincronizar com <C>GET /ledger/v1/subscriptions/{'{id}'}</C>. <C>data.change</C> diz o quê, por exemplo <C>payment_method</C>, <C>cancel_at_period_end</C>, <C>resumed</C> ou <C>mandate_revoked</C> (o cliente deixou de pagar automaticamente; a subscrição acaba no fim do período pago).</>],
+              [<C>subscription.updated</C>, <>Sincronizar com <C>GET /v1/subscriptions/{'{id}'}</C>. <C>data.change</C> diz o quê, por exemplo <C>payment_method</C>, <C>cancel_at_period_end</C>, <C>resumed</C> ou <C>mandate_revoked</C> (o cliente deixou de pagar automaticamente; a subscrição acaba no fim do período pago).</>],
               [<C>subscription.canceled</C>, 'Tirar o acesso.'],
             ]}
           />
           <Callout kind="warn" title="Não dê acesso pelo regresso ao successUrl">
             O cliente volta ao seu <C>successUrl</C> com <C>?subscription_id=…</C> logo a seguir a assinar, mas esse endereço abre-se sem pagar — qualquer pessoa o
             pode escrever. Dê acesso só pelo webhook <C>subscription.activated</C> (assinado), ou, quando ele volta, confirme no seu servidor com{' '}
-            <C>GET /ledger/v1/subscriptions/{'{id}'}</C> que o <C>status</C> é <C>active</C> ou <C>trialing</C> e que o <C>customerRef</C> é o dele.
+            <C>GET /v1/subscriptions/{'{id}'}</C> que o <C>status</C> é <C>active</C> ou <C>trialing</C> e que o <C>customerRef</C> é o dele.
           </Callout>
           <Code
             tabs={{
@@ -146,7 +146,7 @@ header('Location: ' . $sessao['url'], true, 303);`,
           </P>
           <Code
             tabs={{
-              curl: `curl -X POST ${API}/ledger/v1/subscriptions/<subscriptionId>/portal-session \\
+              curl: `curl -X POST ${API}/v1/subscriptions/<subscriptionId>/portal-session \\
   -H "Authorization: Bearer $WAZAPAY_SECRET_KEY"`,
               node: `const { portalUrl } = await wazapay.subscriptions.portalSession(subscriptionId);
 res.redirect(303, portalUrl);`,
@@ -165,21 +165,21 @@ header('Location: ' . $portal['portalUrl'], true, 303);`,
       <Table
         head={['Pedido', 'Para quê']}
         rows={[
-          [<C>GET /ledger/v1/subscriptions?customerRef=utilizador_42</C>, 'As subscrições de um cliente da sua app.'],
-          [<C>GET /ledger/v1/subscriptions/{'{id}'}</C>, 'Uma subscrição.'],
-          [<C>POST /ledger/v1/subscriptions/{'{id}'}/cancel</C>, <>Cancelar. Também <C>pause</C>, <C>resume</C> e <C>change-plan</C>.</>],
+          [<C>GET /v1/subscriptions?customerRef=utilizador_42</C>, 'As subscrições de um cliente da sua app.'],
+          [<C>GET /v1/subscriptions/{'{id}'}</C>, 'Uma subscrição.'],
+          [<C>POST /v1/subscriptions/{'{id}'}/cancel</C>, <>Cancelar. Também <C>pause</C>, <C>resume</C> e <C>change-plan</C>.</>],
         ]}
       />
       <H2>Planos pela API</H2>
       <Table
         head={['Pedido', 'Para quê']}
         rows={[
-          [<C>POST /ledger/v1/subscription-plans</C>, 'Criar um plano.'],
-          [<C>GET /ledger/v1/subscription-plans</C>, <>Listar. Filtros <C>status</C> (<C>active</C>, <C>archived</C>, <C>all</C>), <C>currency</C> e <C>interval</C>; páginas com <C>limit</C> e <C>cursor</C>.</>],
-          [<C>GET /ledger/v1/subscription-plans/{'{id}'}</C>, 'Um plano, arquivado ou não.'],
-          [<C>PATCH /ledger/v1/subscription-plans/{'{id}'}</C>, 'Mudar o nome, a descrição, o preço, os dias grátis, o número de cobranças ou a metadata.'],
-          [<C>POST /ledger/v1/subscription-plans/{'{id}'}/archive</C>, 'Arquivar.'],
-          [<C>GET /ledger/v1/subscription-plans/{'{id}'}/versions</C>, 'O histórico das condições: o que mudou, quando e quem mudou.'],
+          [<C>POST /v1/subscription-plans</C>, 'Criar um plano.'],
+          [<C>GET /v1/subscription-plans</C>, <>Listar. Filtros <C>status</C> (<C>active</C>, <C>archived</C>, <C>all</C>), <C>currency</C> e <C>interval</C>; páginas com <C>limit</C> e <C>cursor</C>.</>],
+          [<C>GET /v1/subscription-plans/{'{id}'}</C>, 'Um plano, arquivado ou não.'],
+          [<C>PATCH /v1/subscription-plans/{'{id}'}</C>, 'Mudar o nome, a descrição, o preço, os dias grátis, o número de cobranças ou a metadata.'],
+          [<C>POST /v1/subscription-plans/{'{id}'}/archive</C>, 'Arquivar.'],
+          [<C>GET /v1/subscription-plans/{'{id}'}/versions</C>, 'O histórico das condições: o que mudou, quando e quem mudou.'],
         ]}
       />
       <Table

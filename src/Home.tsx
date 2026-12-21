@@ -9,7 +9,7 @@ import { highlight } from './docs/highlight'
 import { Entry } from './Novidades'
 
 const HERO = {
-  curl: { label: 'cURL', lang: 'curl', code: `curl ${API}/ledger/v1/checkouts \\
+  curl: { label: 'cURL', lang: 'curl', code: `curl ${API}/v1/checkouts \\
   -H "Authorization: Bearer sk_test_…" \\
   -H "Content-Type: application/json" \\
   -d '{"title": "Camisola do Ferroviário",
@@ -34,7 +34,7 @@ $checkout = $wazapay->checkouts->create([
 ]);` },
   go: { label: 'Go', lang: 'go', code: `corpo := strings.NewReader(\`{"title": "Camisola do Ferroviário", "amount": "150.00"}\`)
 
-req, _ := http.NewRequest("POST", "${API}/ledger/v1/checkouts", corpo)
+req, _ := http.NewRequest("POST", "${API}/v1/checkouts", corpo)
 req.Header.Set("Authorization", "Bearer "+os.Getenv("WAZAPAY_SECRET_KEY"))
 req.Header.Set("Content-Type", "application/json")
 
@@ -43,15 +43,15 @@ res, err := http.DefaultClient.Do(req)` },
 type HeroLang = keyof typeof HERO
 
 const BUILD: Array<{ title: string; text: string; code: string; to: string }> = [
-  { title: 'Página de pagamento', text: 'Crie um checkout e mande o cliente para a página da WazaPay.', code: 'POST /ledger/v1/checkouts', to: '/docs/checkout' },
+  { title: 'Página de pagamento', text: 'Crie um checkout e mande o cliente para a página da WazaPay.', code: 'POST /v1/checkouts', to: '/docs/checkout' },
   { title: 'Botão no seu site', text: 'O wazapay.js abre o pagamento numa janela, sem sair do site.', code: 'wazapay.js', to: '/docs/botao' },
-  { title: 'Links de pagamento', text: 'Um link para partilhar por WhatsApp ou SMS.', code: 'POST /ledger/v1/payment-links', to: '/docs/links' },
-  { title: 'QR', text: 'QR fixo ou com valor, para o balcão ou a factura.', code: 'POST /ledger/v1/qr-codes', to: '/docs/qr' },
-  { title: 'Códigos de pagamento', text: 'Código curto que o cliente escreve na app.', code: 'POST /ledger/v1/payment-codes', to: '/docs/codigos' },
-  { title: 'Cobrança directa', text: 'Cobrar directamente um número M-Pesa, e-Mola ou mKesh.', code: 'POST /ledger/v1/deposits', to: '/docs/cobranca-directa' },
-  { title: 'Subscrições', text: 'Cobrança mensal ou anual, com a WazaPay a cobrar por si.', code: 'POST /ledger/v1/subscription-checkouts', to: '/docs/subscricoes' },
-  { title: 'Reembolsos', text: 'Devolver um pagamento, todo ou em parte.', code: 'POST /ledger/v1/payment-intents/{id}/refunds', to: '/docs/reembolsos' },
-  { title: 'Webhooks', text: 'Saber, no seu servidor, que um pagamento entrou.', code: 'POST /ledger/v1/webhook-subscriptions', to: '/docs/webhooks' },
+  { title: 'Links de pagamento', text: 'Um link para partilhar por WhatsApp ou SMS.', code: 'POST /v1/payment-links', to: '/docs/links' },
+  { title: 'QR', text: 'QR fixo ou com valor, para o balcão ou a factura.', code: 'POST /v1/qr-codes', to: '/docs/qr' },
+  { title: 'Códigos de pagamento', text: 'Código curto que o cliente escreve na app.', code: 'POST /v1/payment-codes', to: '/docs/codigos' },
+  { title: 'Cobrança directa', text: 'Cobrar directamente um número M-Pesa, e-Mola ou mKesh.', code: 'POST /v1/deposits', to: '/docs/cobranca-directa' },
+  { title: 'Subscrições', text: 'Cobrança mensal ou anual, com a WazaPay a cobrar por si.', code: 'POST /v1/subscription-checkouts', to: '/docs/subscricoes' },
+  { title: 'Reembolsos', text: 'Devolver um pagamento, todo ou em parte.', code: 'POST /v1/payment-intents/{id}/refunds', to: '/docs/reembolsos' },
+  { title: 'Webhooks', text: 'Saber, no seu servidor, que um pagamento entrou.', code: 'POST /v1/webhook-subscriptions', to: '/docs/webhooks' },
 ]
 const TEST_NUMBERS = [
   ['84 000 0000', <>Paga logo: <code className="dx-inline">payment.succeeded</code>.</>],

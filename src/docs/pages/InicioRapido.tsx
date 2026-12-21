@@ -46,7 +46,7 @@ require __DIR__ . '/wazapay-php/src/autoload.php';`,
           </P>
           <Code
             tabs={{
-              curl: `curl ${API}/ledger/v1/checkouts \\
+              curl: `curl ${API}/v1/checkouts \\
   -H "Authorization: Bearer $WAZAPAY_SECRET_KEY" \\
   -H "Content-Type: application/json" \\
   -H "Idempotency-Key: 7f3c1a52-9d0e-4b6a-8c21-5e4f0a9b7d13" \\

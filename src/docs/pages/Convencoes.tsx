@@ -22,7 +22,7 @@ export default function Convencoes() {
         O histórico de pagamentos do negócio pagina por cursor. Peça com <C>limit</C> (50 por omissão, entre 1 e 200); se a resposta trouxer{' '}
         <C>nextCursor</C>, envie-o em <C>cursor</C> para a página seguinte. Sem <C>nextCursor</C>, acabou.
       </P>
-      <Code lang="curl">{`curl "${API}/ledger/v1/merchants/{merchantId}/payments?status=succeeded&limit=100" \\
+      <Code lang="curl">{`curl "${API}/v1/merchants/{merchantId}/payments?status=succeeded&limit=100" \\
   -H "Authorization: Bearer sk_test_…"
 # página seguinte: o mesmo pedido com &cursor=<nextCursor>`}</Code>
       <ul className="dx-list">
@@ -42,7 +42,7 @@ export default function Convencoes() {
       <Table
         head={['Rotas', 'Por minuto', 'Rajada']}
         rows={[
-          [<C>/ledger/v1/…</C>, '120', '60'],
+          [<C>/v1/…</C>, '120', '60'],
           [<C>/merchants/v1/…</C>, '300', '40'],
         ]}
       />

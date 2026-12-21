@@ -10,7 +10,7 @@ export default function Autenticacao() {
         Um servidor autentica-se com uma chave de API secreta, no cabeçalho <C>Authorization</C>. As chaves criam-se no{' '}
         <a href={`${PANEL}/programadores`}>painel, em Programadores</a>.
       </Lead>
-      <Code lang="curl">{`curl ${API}/ledger/v1/checkouts \\
+      <Code lang="curl">{`curl ${API}/v1/checkouts \\
   -H "Authorization: Bearer sk_test_…"`}</Code>
 
       <H2>Os quatro prefixos</H2>

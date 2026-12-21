@@ -49,7 +49,7 @@ export default function Testes() {
       <Callout kind="tip" title="Pagar sem browser">
         Para testes automáticos, o mesmo pagamento faz-se por API, sem chave (é o que a página faz):
       </Callout>
-      <Code lang="curl">{`curl ${API}/ledger/v1/public/checkouts/<checkoutId>/pay \\
+      <Code lang="curl">{`curl ${API}/v1/public/checkouts/<checkoutId>/pay \\
   -H "Content-Type: application/json" \\
   -d '{"provider": "mpesa", "msisdn": "258840000000", "idempotencyKey": "teste-1"}'`}</Code>
 

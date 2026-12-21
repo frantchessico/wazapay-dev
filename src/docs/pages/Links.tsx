@@ -7,18 +7,18 @@ export default function Links() {
     <>
       <H1 kicker="Receber pagamentos">Links de pagamento</H1>
       <Lead>Um link com valor fixo, para partilhar por WhatsApp ou SMS. Quem o abre paga na página da WazaPay, sem instalar nada.</Lead>
-      <Endpoint method="POST" path="/ledger/v1/payment-links" />
+      <Endpoint method="POST" path="/v1/payment-links" />
       <P>
         Autenticação: chave <C>sk_</C> com o escopo <C>payments:write</C>. Todos os campos estão na{' '}
-        <OpRef method="POST" path="/ledger/v1/payment-links">referência</OpRef>.
+        <OpRef method="POST" path="/v1/payment-links">referência</OpRef>.
       </P>
 
       <H2>Criar</H2>
-      <Code lang="curl">{`curl ${API}/ledger/v1/payment-links \\
+      <Code lang="curl">{`curl ${API}/v1/payment-links \\
   -H "Authorization: Bearer sk_test_…" \\
   -H "Content-Type: application/json" \\
   -d '{"amount": "150.00", "metadata": {"orderId": "ENC-881"}}'`}</Code>
-      <OpFields method="POST" path="/ledger/v1/payment-links" />
+      <OpFields method="POST" path="/v1/payment-links" />
 
       <Callout title="O link já vem assinado">
         O campo <C>url</C> da resposta é o link a partilhar. A assinatura é a credencial de quem o abre: conhecer o <C>slug</C> não chega para o resolver. Sem{' '}

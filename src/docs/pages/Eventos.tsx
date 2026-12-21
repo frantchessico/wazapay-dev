@@ -252,7 +252,7 @@ export default function Eventos() {
       <H2>Um evento de teste</H2>
       <P>
         <C>webhook.test</C> é enviado por <strong>Enviar teste</strong> no <a href={`${PANEL}/programadores/webhooks`}>painel</a>, ou{' '}
-        <OpRef method="POST" path="/ledger/v1/webhook-subscriptions/{id}/test">pela API</OpRef>. Não corresponde a nenhum pagamento.
+        <OpRef method="POST" path="/v1/webhook-subscriptions/{id}/test">pela API</OpRef>. Não corresponde a nenhum pagamento.
       </P>
       <P>
         A forma do corpo e a verificação da assinatura estão em <Link to="/docs/webhooks#o-que-chega">Receber eventos</Link>.

@@ -74,9 +74,9 @@ export default function Valores() {
           ['1. O que o cliente pagou', <><C>data.amount</C> do <C>payment.succeeded</C>.</>],
           ['2. A taxa da WazaPay', <><C>data.fee</C> (e <C>data.feeBps</C>).</>],
           ['3. O valor líquido do pagamento', <><C>data.net</C>.</>],
-          ['4. O saldo do negócio', <><OpRef method="GET" path="/ledger/v1/merchants/{merchantId}/balance">GET …/balance</OpRef>: <C>available</C>, <C>pending</C> e <C>processing</C>. O líquido entra no saldo no mesmo lançamento do pagamento.</>],
+          ['4. O saldo do negócio', <><OpRef method="GET" path="/v1/merchants/{merchantId}/balance">GET …/balance</OpRef>: <C>available</C>, <C>pending</C> e <C>processing</C>. O líquido entra no saldo no mesmo lançamento do pagamento.</>],
           ['5. O que pode levantar', <><C>available</C>, a partir do mínimo em <C>payoutMinimum</C>.</>],
-          ['6. O que chegou à sua conta', <>Só um levantamento concluído. Os levantamentos pede-os uma pessoa da equipa, no painel; lêem-se em <OpRef method="GET" path="/ledger/v1/merchants/{merchantId}/payouts">GET …/payouts</OpRef>.</>],
+          ['6. O que chegou à sua conta', <>Só um levantamento concluído. Os levantamentos pede-os uma pessoa da equipa, no painel; lêem-se em <OpRef method="GET" path="/v1/merchants/{merchantId}/payouts">GET …/payouts</OpRef>.</>],
         ]}
       />
       <Callout kind="warn" title="Pago não é liquidado no banco">

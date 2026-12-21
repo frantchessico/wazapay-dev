@@ -54,7 +54,7 @@ $checkout = $wazapay->checkouts->create([
 ]);
 header('Content-Type: application/json');
 echo json_encode(['id' => $checkout['id']]);`,
-          curl: `curl ${API}/ledger/v1/checkouts \\
+          curl: `curl ${API}/v1/checkouts \\
   -H "Authorization: Bearer $WAZAPAY_SECRET_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{"title": "Encomenda #1001", "amount": "150.00", "metadata": {"orderId": "1001"}}'

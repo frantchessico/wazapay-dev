@@ -31,11 +31,11 @@ export default function Entregas() {
       <Table
         head={['Para', 'Pedido']}
         rows={[
-          ['Registar um endereço', <><C>POST /ledger/v1/webhook-subscriptions</C> com <C>url</C> e <C>events</C>. A resposta traz o <C>signingSecret</C>, uma única vez.</>],
-          ['Listar', <><C>GET /ledger/v1/webhook-subscriptions</C> (<C>?status=active</C>, <C>disabled</C> ou <C>all</C>).</>],
-          ['Desligar', <><C>DELETE /ledger/v1/webhook-subscriptions/{'{id}'}</C>. O endereço deixa de receber e fica no histórico.</>],
-          ['Enviar um aviso de teste', <><C>POST /ledger/v1/webhook-subscriptions/{'{id}'}/test</C> envia <C>webhook.test</C>.</>],
-          ['Repetir uma entrega', <><C>POST /ledger/v1/webhook-subscriptions/deliveries/{'{deliveryId}'}/retry</C>.</>],
+          ['Registar um endereço', <><C>POST /v1/webhook-subscriptions</C> com <C>url</C> e <C>events</C>. A resposta traz o <C>signingSecret</C>, uma única vez.</>],
+          ['Listar', <><C>GET /v1/webhook-subscriptions</C> (<C>?status=active</C>, <C>disabled</C> ou <C>all</C>).</>],
+          ['Desligar', <><C>DELETE /v1/webhook-subscriptions/{'{id}'}</C>. O endereço deixa de receber e fica no histórico.</>],
+          ['Enviar um aviso de teste', <><C>POST /v1/webhook-subscriptions/{'{id}'}/test</C> envia <C>webhook.test</C>.</>],
+          ['Repetir uma entrega', <><C>POST /v1/webhook-subscriptions/deliveries/{'{deliveryId}'}/retry</C>.</>],
         ]}
       />
       <P>O endereço tem de ser <C>https</C>, público e absoluto. São recusados <C>http://</C>, <C>localhost</C>, nomes internos e IPs privados.</P>

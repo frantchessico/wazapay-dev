@@ -13,6 +13,17 @@ Cada secção tem a versão mais recente primeiro. Tipos de entrada: **Adicionad
 
 ## API v1
 
+### 1.13 — 2026-12-21
+
+- **Adicionado** — caminho limpo `/v1/...` para toda a API. O mesmo endpoint
+  que vivia em `/ledger/v1/...` responde agora também em `/v1/...` — por
+  exemplo `POST /v1/merchants/{merchantId}/transfers` em vez de
+  `POST /ledger/v1/merchants/{merchantId}/transfers`. O `/ledger` era o nome
+  do serviço interno a vazar para o URL; deixa de aparecer. O antigo
+  `/ledger/v1/...` continua a funcionar tal como estava, por isso não há nada
+  a mudar em integrações já em uso — só os exemplos, os SDKs e esta referência
+  é que passam a `/v1`.
+
 ### 1.12 — 2026-12-13
 
 - **Retirado** — `POST /merchants/v1/merchants` responde
@@ -305,6 +316,15 @@ Primeira versão pública, verificada a correr. Contrato completo em
 
 ## SDK PHP
 
+### 2.2.0 — 2026-12-21
+
+Fala a API 1.5.
+
+- **Alterado** — os pedidos passam a sair no caminho limpo `/v1/...` em vez de
+  `/ledger/v1/...` (o `/ledger` era o nome do serviço interno). O servidor
+  aceita os dois, por isso a actualização não quebra nada; quem inspecciona o
+  tráfego deixa de ver o `/ledger`.
+
 ### 2.1.0 — 2026-10-12
 
 Fala a API 1.5.
@@ -366,6 +386,12 @@ Fala a API 1.1. Sem mudanças que partam código existente.
 
 ## Plugin WooCommerce
 
+### 1.3.0 — 2026-12-21
+
+- **Alterado** — o plugin chama a API no caminho limpo `/v1/...` em vez de
+  `/ledger/v1/...` (o `/ledger` era o nome do serviço interno). O servidor
+  aceita os dois, por isso a actualização não quebra lojas já ligadas.
+
 ### 1.2.0 — 2026-10-12
 
 - **Alterado** — a «Conta que recebe» passa a opcional (API 1.5): sem ela, o
@@ -395,6 +421,15 @@ Fala a API 1.1. Sem mudanças que partam código existente.
   Valor divergente retém a encomenda; estados por decidir não libertam stock.
 
 ## SDK Node
+
+### 2.2.0 — 2026-12-21
+
+Fala a API 1.5 (`API_VERSION`).
+
+- **Alterado** — os pedidos passam a sair no caminho limpo `/v1/...` em vez de
+  `/ledger/v1/...` (o `/ledger` era o nome do serviço interno). O servidor
+  aceita os dois, por isso a actualização não quebra nada; quem inspecciona o
+  tráfego deixa de ver o `/ledger`.
 
 ### 2.1.0 — 2026-10-12
 

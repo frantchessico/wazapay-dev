@@ -62,7 +62,7 @@ export default function CicloDeVida() {
           <P>
             Quando o cliente chega ao <C>redirectUrl</C>, a sua página pergunta ao seu servidor. Se o webhook ainda não chegou, consulte o estado:
           </P>
-          <Code lang="curl">{`curl ${API}/ledger/v1/public/checkouts/93dd563d-…/status
+          <Code lang="curl">{`curl ${API}/v1/public/checkouts/93dd563d-…/status
 # → { "success": true, "data": { "checkoutId": "93dd563d-…", "status": "pending" } }`}</Code>
           <P>
             <C>status</C> é <C>pending</C>, <C>processing</C>, <C>succeeded</C> ou <C>failed</C>. Enquanto for <C>pending</C> ou <C>processing</C>, mostre
@@ -81,15 +81,15 @@ export default function CicloDeVida() {
       <Table
         head={['Para saber', 'Pedido']}
         rows={[
-          ['O estado de um checkout', <><OpRef method="GET" path="/ledger/v1/public/checkouts/{id}/status"><C>GET /ledger/v1/public/checkouts/{'{id}'}/status</C></OpRef> (não precisa de chave)</>],
-          ['Uma cobrança, com valores e reembolsos', <OpRef method="GET" path="/ledger/v1/payment-intents/{id}"><C>GET /ledger/v1/payment-intents/{'{id}'}</C></OpRef>],
-          ['O histórico de pagamentos do negócio', <OpRef method="GET" path="/ledger/v1/merchants/{merchantId}/payments"><C>GET /ledger/v1/merchants/{'{merchantId}'}/payments</C></OpRef>],
-          ['As cobranças da sua chave, com filtros', <C>GET /ledger/v1/payment-intents</C>],
-          ['As mudanças de estado de uma cobrança', <C>GET /ledger/v1/payment-intents/{'{id}'}/events</C>],
-          ['O resumo de um período (totais, taxas, líquido, por método e por dia)', <C>GET /ledger/v1/payment-intents/summary</C>],
-          ['Os pagamentos em CSV', <C>GET /ledger/v1/payment-intents/export</C>],
-          ['Todos os reembolsos do negócio', <C>GET /ledger/v1/refunds</C>],
-          ['Os reembolsos de um pagamento', <OpRef method="GET" path="/ledger/v1/payment-intents/{id}/refunds"><C>GET /ledger/v1/payment-intents/{'{id}'}/refunds</C></OpRef>],
+          ['O estado de um checkout', <><OpRef method="GET" path="/v1/public/checkouts/{id}/status"><C>GET /v1/public/checkouts/{'{id}'}/status</C></OpRef> (não precisa de chave)</>],
+          ['Uma cobrança, com valores e reembolsos', <OpRef method="GET" path="/v1/payment-intents/{id}"><C>GET /v1/payment-intents/{'{id}'}</C></OpRef>],
+          ['O histórico de pagamentos do negócio', <OpRef method="GET" path="/v1/merchants/{merchantId}/payments"><C>GET /v1/merchants/{'{merchantId}'}/payments</C></OpRef>],
+          ['As cobranças da sua chave, com filtros', <C>GET /v1/payment-intents</C>],
+          ['As mudanças de estado de uma cobrança', <C>GET /v1/payment-intents/{'{id}'}/events</C>],
+          ['O resumo de um período (totais, taxas, líquido, por método e por dia)', <C>GET /v1/payment-intents/summary</C>],
+          ['Os pagamentos em CSV', <C>GET /v1/payment-intents/export</C>],
+          ['Todos os reembolsos do negócio', <C>GET /v1/refunds</C>],
+          ['Os reembolsos de um pagamento', <OpRef method="GET" path="/v1/payment-intents/{id}/refunds"><C>GET /v1/payment-intents/{'{id}'}/refunds</C></OpRef>],
         ]}
       />
       <P>
@@ -100,7 +100,7 @@ export default function CicloDeVida() {
 
       <P>
         Também filtra por <C>to</C>, <C>externalReference</C> e <C>customerRef</C> (os que enviou ao criar a cobrança), <C>method</C>, <C>minAmount</C> e{' '}
-        <C>maxAmount</C>. Para cancelar uma cobrança por pagar: <C>POST /ledger/v1/payment-intents/{'{id}'}/cancel</C>, com um <C>reason</C> opcional. Uma
+        <C>maxAmount</C>. Para cancelar uma cobrança por pagar: <C>POST /v1/payment-intents/{'{id}'}/cancel</C>, com um <C>reason</C> opcional. Uma
         cobrança paga nunca muda de estado.
       </P>
 
@@ -120,7 +120,7 @@ export default function CicloDeVida() {
       </P>
 
       <H2>Cancelar</H2>
-      <Code lang="curl">{`curl -X PATCH ${API}/ledger/v1/payment-intents/00bccc84-… \\
+      <Code lang="curl">{`curl -X PATCH ${API}/v1/payment-intents/00bccc84-… \\
   -H "Authorization: Bearer sk_test_…" \\
   -H "Content-Type: application/json" \\
   -d '{"status": "canceled"}'`}</Code>

@@ -175,7 +175,7 @@ def webhook():
       </P>
       <Code
         tabs={{
-          curl: `curl ${API}/ledger/v1/webhook-subscriptions \\
+          curl: `curl ${API}/v1/webhook-subscriptions \\
   -H "Authorization: Bearer $WAZAPAY_SECRET_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{
@@ -196,7 +196,7 @@ echo $sub['signingSecret']; // whsec_… — guarde-o já`,
 var sub struct {
 	SigningSecret string \`json:"signingSecret"\`
 }
-cli.Do(ctx, http.MethodPost, "/ledger/v1/webhook-subscriptions", map[string]any{
+cli.Do(ctx, http.MethodPost, "/v1/webhook-subscriptions", map[string]any{
 	"url":    "https://a-sua-loja.co.mz/webhooks/wazapay",
 	"events": []string{"payment.succeeded", "payment.failed", "payment.expired", "payment.refunded"},
 }, nil, &sub)
@@ -207,7 +207,7 @@ cli.Do(ctx, http.MethodPost, "/ledger/v1/webhook-subscriptions", map[string]any{
       <H2>3. Experimentar</H2>
       <P>
         <strong>Enviar teste</strong>, ao lado do endereço no painel, envia um <C>webhook.test</C> assinado e mostra o código HTTP e o corpo que o seu servidor
-        respondeu. Pela API: <C>POST /ledger/v1/webhook-subscriptions/{'{id}'}/test</C>. Depois, pague um checkout de teste com o número <C>84 000 0000</C> e veja o{' '}
+        respondeu. Pela API: <C>POST /v1/webhook-subscriptions/{'{id}'}/test</C>. Depois, pague um checkout de teste com o número <C>84 000 0000</C> e veja o{' '}
         <C>payment.succeeded</C> chegar.
       </P>
       <P>
@@ -216,13 +216,13 @@ cli.Do(ctx, http.MethodPost, "/ledger/v1/webhook-subscriptions", map[string]any{
 
       <H2>Trocar o segredo</H2>
       <P>
-        <C>POST /ledger/v1/webhook-subscriptions/{'{id}'}/rotate-secret</C> devolve um segredo novo. Durante as 24 horas seguintes (ou as que indicar em{' '}
+        <C>POST /v1/webhook-subscriptions/{'{id}'}/rotate-secret</C> devolve um segredo novo. Durante as 24 horas seguintes (ou as que indicar em{' '}
         <C>overlapHours</C>, de 0 a 72) cada aviso leva duas assinaturas <C>v1</C> em <C>WazaPay-Signature</C>, uma com cada segredo: troque o segredo no seu
         servidor nesse intervalo e nenhum aviso é recusado. Com <C>overlapHours: 0</C> o segredo antigo deixa de valer de imediato.
       </P>
       <P>
         Cada entrega tem <C>status</C> (<C>delivered</C>, <C>retrying</C> ou <C>exhausted</C>) e pode ler as tentativas uma a uma em{' '}
-        <C>GET /ledger/v1/webhook-subscriptions/{'{id}'}/deliveries/{'{deliveryId}'}/attempts</C>.
+        <C>GET /v1/webhook-subscriptions/{'{id}'}/deliveries/{'{deliveryId}'}/attempts</C>.
       </P>
 
       <H2>O que chega</H2>
@@ -323,7 +323,7 @@ cli.Do(ctx, http.MethodPost, "/ledger/v1/webhook-subscriptions", map[string]any{
         <li>
           <strong>Não confie na ordem</strong>: um <C>payment.refunded</C> pode chegar antes do <C>payment.succeeded</C> que o originou, se este foi repetido.
           Guarde, por objecto (o pagamento, a subscrição), o <C>occurredAt</C> do último evento que aplicou e ignore os mais antigos. Na dúvida, leia o estado
-          actual na API (<C>GET /ledger/v1/subscriptions/{'{id}'}</C>, <C>GET /ledger/v1/payment-intents/{'{id}'}</C>).
+          actual na API (<C>GET /v1/subscriptions/{'{id}'}</C>, <C>GET /v1/payment-intents/{'{id}'}</C>).
         </li>
         <li>
           <strong>Responda 400</strong> a uma assinatura errada (não 500: um 500 faz a WazaPay repetir).

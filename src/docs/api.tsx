@@ -55,7 +55,7 @@ export function OpList({ tag, methods, limit }: { tag: string; methods?: string[
     <ul className="wd-evlist wd-evlist--ops">
       {ops.map((o) => (
         <li key={o.id}>
-          <Link to={opPath(o)}><code>{o.method} {o.path.replace('/ledger/v1', '')}</code></Link>
+          <Link to={opPath(o)}><code>{o.method} {o.path.replace('/v1', '')}</code></Link>
           <span>{o.summary}</span>
         </li>
       ))}

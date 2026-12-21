@@ -11,7 +11,7 @@ export default function Checkout() {
       </Lead>
 
       <H2>Criar o checkout</H2>
-      <Endpoint method="POST" path="/ledger/v1/checkouts" />
+      <Endpoint method="POST" path="/v1/checkouts" />
       <Params
         items={[
           { name: 'title', type: 'texto', required: true, children: 'O que o cliente está a pagar. Aparece na página e no recibo.' },
@@ -73,7 +73,7 @@ export default function Checkout() {
       />
       <Code
         tabs={{
-          curl: `curl ${API}/ledger/v1/checkouts \\
+          curl: `curl ${API}/v1/checkouts \\
   -H "Authorization: Bearer $WAZAPAY_SECRET_KEY" \\
   -H "Content-Type: application/json" \\
   -H "Idempotency-Key: 7f3c1a52-9d0e-4b6a-8c21-5e4f0a9b7d13" \\
@@ -136,9 +136,9 @@ http.Redirect(w, r, chk.HostedURL, http.StatusSeeOther)`,
         rows={[
           ['Dar um prazo', <>Envie <C>expiresAt</C> ao criar (entre um minuto e um ano). Passado o prazo, pagar responde <C>410 CHECKOUT_EXPIRED</C>, a cobrança expira sozinha e sai <C>payment.expired</C>.</>],
           ['Levar de volta quem desiste', <>Envie <C>cancelUrl</C>: a página mostra uma ligação para lá. <C>successUrl</C> é outro nome para <C>redirectUrl</C>.</>],
-          ['Cancelar', <><C>POST /ledger/v1/checkouts/{'{id}'}/cancel</C>. Pagar depois responde <C>410 CHECKOUT_CANCELED</C>. Um checkout já pago não se cancela: faça um reembolso.</>],
+          ['Cancelar', <><C>POST /v1/checkouts/{'{id}'}/cancel</C>. Pagar depois responde <C>410 CHECKOUT_CANCELED</C>. Um checkout já pago não se cancela: faça um reembolso.</>],
           ['Saber em que ponto está', <>O campo <C>status</C> do checkout: <C>open</C>, <C>complete</C>, <C>expired</C> ou <C>canceled</C>.</>],
-          ['Saber que métodos aceita', <><C>GET /ledger/v1/public/checkouts/{'{id}'}/methods</C> (sem chave) e <C>GET /ledger/v1/payment-methods</C> (todos, com o que cada um sabe fazer).</>],
+          ['Saber que métodos aceita', <><C>GET /v1/public/checkouts/{'{id}'}/methods</C> (sem chave) e <C>GET /v1/payment-methods</C> (todos, com o que cada um sabe fazer).</>],
         ]}
       />
       <Callout>
@@ -166,7 +166,7 @@ http.Redirect(w, r, chk.HostedURL, http.StatusSeeOther)`,
           ],
           [
             <>
-              <C>GET /ledger/v1/public/checkouts/{'{id}'}/status</C>
+              <C>GET /v1/public/checkouts/{'{id}'}/status</C>
             </>,
             <>
               Para a página de «obrigado» mostrar o estado já: <C>pending</C>, <C>processing</C>, <C>succeeded</C> ou <C>failed</C>.
@@ -176,7 +176,7 @@ http.Redirect(w, r, chk.HostedURL, http.StatusSeeOther)`,
       />
       <Code
         tabs={{
-          curl: `curl ${API}/ledger/v1/public/checkouts/93dd563d-f9f4-46c9-8ab3-0b8205a651cf/status`,
+          curl: `curl ${API}/v1/public/checkouts/93dd563d-f9f4-46c9-8ab3-0b8205a651cf/status`,
           node: `const { status } = await wazapay.checkouts.status(checkoutId);
 if (status === 'succeeded') { /* … */ }`,
           php: `$estado = $wazapay->checkouts->status($checkoutId);

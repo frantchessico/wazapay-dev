@@ -13,7 +13,7 @@ export default function Visao() {
       <Code
         title="O primeiro pagamento"
         tabs={{
-          curl: `curl ${API}/ledger/v1/checkouts \\
+          curl: `curl ${API}/v1/checkouts \\
   -H "Authorization: Bearer sk_test_..." \\
   -H "Content-Type: application/json" \\
   -d '{"title": "Camisola do Ferroviário", "amount": "150.00"}'`,

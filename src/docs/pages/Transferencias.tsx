@@ -22,7 +22,7 @@ export default function Transferencias() {
             Antes de transferir, confirme a quem vai pagar — sem mover dinheiro. Útil para mostrar «vai pagar a Ana M.» antes de o seu utilizador confirmar. O
             telemóvel volta mascarado.
           </P>
-          <Endpoint method="POST" path="/ledger/v1/merchants/{merchantId}/recipients/resolve" />
+          <Endpoint method="POST" path="/v1/merchants/{merchantId}/recipients/resolve" />
           <Params
             items={[
               { name: 'kind', type: "'person' | 'business'", required: true, children: <><C>person</C> (B2C) ou <C>business</C> (B2B).</> },
@@ -31,7 +31,7 @@ export default function Transferencias() {
           />
           <Code
             tabs={{
-              curl: `curl ${API}/ledger/v1/merchants/$MERCHANT_ID/recipients/resolve \\
+              curl: `curl ${API}/v1/merchants/$MERCHANT_ID/recipients/resolve \\
   -H "Authorization: Bearer $WAZAPAY_SECRET_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{ "kind": "person", "destination": "841234321" }'`,
@@ -67,7 +67,7 @@ export default function Transferencias() {
             equipa do negócio a aprove no painel. Mande sempre uma <C>Idempotency-Key</C>: repetir com a mesma chave devolve a mesma transferência, sem enviar
             duas vezes.
           </P>
-          <Endpoint method="POST" path="/ledger/v1/merchants/{merchantId}/transfers" />
+          <Endpoint method="POST" path="/v1/merchants/{merchantId}/transfers" />
           <Params
             items={[
               { name: 'kind', type: "'person' | 'business'", required: true, children: 'Pessoa (B2C) ou empresa (B2B).' },
@@ -79,7 +79,7 @@ export default function Transferencias() {
           />
           <Code
             tabs={{
-              curl: `curl ${API}/ledger/v1/merchants/$MERCHANT_ID/transfers \\
+              curl: `curl ${API}/v1/merchants/$MERCHANT_ID/transfers \\
   -H "Authorization: Bearer $WAZAPAY_SECRET_KEY" \\
   -H "Content-Type: application/json" \\
   -H "Idempotency-Key: transf-881-1" \\
@@ -161,9 +161,9 @@ export default function Transferencias() {
       <Table
         head={['Pedido', 'Para quê']}
         rows={[
-          [<C>GET /ledger/v1/merchants/{'{merchantId}'}/transfers/{'{id}'}</C>, 'O estado de uma transferência.'],
-          [<C>GET /ledger/v1/merchants/{'{merchantId}'}/transfers</C>, <>As transferências por chave do negócio, das mais recentes. Filtro <C>status</C>; vêm dentro de <C>data.transfers</C>.</>],
-          [<C>POST /ledger/v1/merchants/{'{merchantId}'}/transfers/{'{id}'}/cancel</C>, <>Cancelar enquanto está <C>pending_approval</C>. Repetir devolve-a já cancelada.</>],
+          [<C>GET /v1/merchants/{'{merchantId}'}/transfers/{'{id}'}</C>, 'O estado de uma transferência.'],
+          [<C>GET /v1/merchants/{'{merchantId}'}/transfers</C>, <>As transferências por chave do negócio, das mais recentes. Filtro <C>status</C>; vêm dentro de <C>data.transfers</C>.</>],
+          [<C>POST /v1/merchants/{'{merchantId}'}/transfers/{'{id}'}/cancel</C>, <>Cancelar enquanto está <C>pending_approval</C>. Repetir devolve-a já cancelada.</>],
         ]}
       />
 

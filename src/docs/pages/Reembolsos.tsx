@@ -15,7 +15,7 @@ export default function Reembolsos() {
         Reembolsa-se a cobrança (<C>paymentIntentId</C>), que vem na resposta do checkout e em cada webhook <C>payment.succeeded</C>. Também pode reembolsar no
         painel, na página do pagamento.
       </P>
-      <Endpoint method="POST" path="/ledger/v1/payment-intents/{id}/refunds" />
+      <Endpoint method="POST" path="/v1/payment-intents/{id}/refunds" />
       <Params
         items={[
           {
@@ -38,7 +38,7 @@ export default function Reembolsos() {
       />
       <Code
         tabs={{
-          curl: `curl ${API}/ledger/v1/payment-intents/00bccc84-9521-4572-9bf9-017bb990bba1/refunds \\
+          curl: `curl ${API}/v1/payment-intents/00bccc84-9521-4572-9bf9-017bb990bba1/refunds \\
   -H "Authorization: Bearer $WAZAPAY_SECRET_KEY" \\
   -H "Content-Type: application/json" \\
   -H "Idempotency-Key: encomenda-1001-reembolso-1" \\
@@ -86,7 +86,7 @@ res.PaymentIntent.RefundStatus // "partially_refunded" | "refunded"`,
 }`}</Response>
       <P>
         O <C>status</C> do pagamento continua <C>succeeded</C>; o que foi devolvido diz-se em <C>refundStatus</C>. Para ver os reembolsos de um pagamento:{' '}
-        <C>GET /ledger/v1/payment-intents/{'{id}'}/refunds</C>.
+        <C>GET /v1/payment-intents/{'{id}'}/refunds</C>.
       </P>
 
       <H2 id="estados">Estados de um reembolso</H2>
@@ -120,12 +120,12 @@ res.PaymentIntent.RefundStatus // "partially_refunded" | "refunded"`,
       </ul>
       <P>
         Uma chave de API pede e cancela reembolsos, mas não aprova: a aprovação é sempre de uma pessoa, e nunca de quem pediu. Leia as regras com{' '}
-        <C>GET /ledger/v1/merchants/{'{merchantId}'}/refund-policy</C> e cancele um reembolso à espera com:
+        <C>GET /v1/merchants/{'{merchantId}'}/refund-policy</C> e cancele um reembolso à espera com:
       </P>
-      <Endpoint method="POST" path="/ledger/v1/refunds/{id}/cancel" />
+      <Endpoint method="POST" path="/v1/refunds/{id}/cancel" />
       <P>
         Trate <C>201</C> e <C>202</C> como «aceite» e decida pelo <C>lifecycleStatus</C>. Diga ao cliente que o dinheiro voltou só depois do evento{' '}
-        <C>payment.refunded</C>. Para ver o que espera aprovação: <C>GET /ledger/v1/refunds?status=requires_approval</C>.
+        <C>payment.refunded</C>. Para ver o que espera aprovação: <C>GET /v1/refunds?status=requires_approval</C>.
       </P>
 
       <H2>Quando é recusado</H2>
