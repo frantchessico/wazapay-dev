@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { API, C, Callout, Card, Cards, Code, H1, H2, Lead, P, PANEL, Table } from '../kit'
+import { API, SANDBOX, C, Callout, Card, Cards, Code, H1, H2, Lead, P, PANEL, Table } from '../kit'
 
 export default function Visao() {
   return (
@@ -13,7 +13,7 @@ export default function Visao() {
       <Code
         title="O primeiro pagamento"
         tabs={{
-          curl: `curl ${API}/v1/checkouts \\
+          curl: `curl ${SANDBOX}/v1/checkouts \\
   -H "Authorization: Bearer sk_test_..." \\
   -H "Content-Type: application/json" \\
   -d '{"title": "Camisola do Ferroviário", "amount": "150.00"}'`,

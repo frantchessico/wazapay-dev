@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { API, C, Callout, Code, H1, H2, Lead, Next, P, Step, Steps, Table } from '../kit'
+import { SANDBOX, C, Callout, Code, H1, H2, Lead, Next, P, Step, Steps, Table } from '../kit'
 import { OpRef } from '../api'
 
 export default function CicloDeVida() {
@@ -62,7 +62,7 @@ export default function CicloDeVida() {
           <P>
             Quando o cliente chega ao <C>redirectUrl</C>, a sua página pergunta ao seu servidor. Se o webhook ainda não chegou, consulte o estado:
           </P>
-          <Code lang="curl">{`curl ${API}/v1/public/checkouts/93dd563d-…/status
+          <Code lang="curl">{`curl ${SANDBOX}/v1/public/checkouts/93dd563d-…/status
 # → { "success": true, "data": { "checkoutId": "93dd563d-…", "status": "pending" } }`}</Code>
           <P>
             <C>status</C> é <C>pending</C>, <C>processing</C>, <C>succeeded</C> ou <C>failed</C>. Enquanto for <C>pending</C> ou <C>processing</C>, mostre
@@ -120,7 +120,7 @@ export default function CicloDeVida() {
       </P>
 
       <H2>Cancelar</H2>
-      <Code lang="curl">{`curl -X PATCH ${API}/v1/payment-intents/00bccc84-… \\
+      <Code lang="curl">{`curl -X PATCH ${SANDBOX}/v1/payment-intents/00bccc84-… \\
   -H "Authorization: Bearer sk_test_…" \\
   -H "Content-Type: application/json" \\
   -d '{"status": "canceled"}'`}</Code>

@@ -3,13 +3,13 @@ import { Link } from 'react-router-dom'
 import { Icon } from '@/components/Icon'
 import { api, longDate, news } from './data'
 import { usePageMeta } from './docs/DocsLayout'
-import { API, PANEL } from './docs/kit'
+import { SANDBOX, PANEL } from './docs/kit'
 import { LibGrid } from './docs/LibGrid'
 import { highlight } from './docs/highlight'
 import { Entry } from './Novidades'
 
 const HERO = {
-  curl: { label: 'cURL', lang: 'curl', code: `curl ${API}/v1/checkouts \\
+  curl: { label: 'cURL', lang: 'curl', code: `curl ${SANDBOX}/v1/checkouts \\
   -H "Authorization: Bearer sk_test_…" \\
   -H "Content-Type: application/json" \\
   -d '{"title": "Camisola do Ferroviário",
@@ -34,7 +34,7 @@ $checkout = $wazapay->checkouts->create([
 ]);` },
   go: { label: 'Go', lang: 'go', code: `corpo := strings.NewReader(\`{"title": "Camisola do Ferroviário", "amount": "150.00"}\`)
 
-req, _ := http.NewRequest("POST", "${API}/v1/checkouts", corpo)
+req, _ := http.NewRequest("POST", "${SANDBOX}/v1/checkouts", corpo)
 req.Header.Set("Authorization", "Bearer "+os.Getenv("WAZAPAY_SECRET_KEY"))
 req.Header.Set("Content-Type", "application/json")
 

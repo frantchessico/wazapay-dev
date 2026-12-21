@@ -3,7 +3,7 @@ import nodeVerificar from '../../../examples/node/webhook.mjs?raw'
 import nodeDedup from '../../../examples/node/dedup.mjs?raw'
 import pyVerificar from '../../../examples/python/webhook.py?raw'
 import goWebhook from '../../../examples/go/webhook.go?raw'
-import { API, C, Callout, Code, H1, H2, H3, Lead, Next, P, PANEL, Response, Table } from '../kit'
+import { SANDBOX, C, Callout, Code, H1, H2, H3, Lead, Next, P, PANEL, Response, Table } from '../kit'
 
 const EVENTS: Array<[string, string]> = [
   ['payment.succeeded', 'Um pagamento entrou na sua conta. É este que confirma a encomenda.'],
@@ -175,7 +175,7 @@ def webhook():
       </P>
       <Code
         tabs={{
-          curl: `curl ${API}/v1/webhook-subscriptions \\
+          curl: `curl ${SANDBOX}/v1/webhook-subscriptions \\
   -H "Authorization: Bearer $WAZAPAY_SECRET_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{

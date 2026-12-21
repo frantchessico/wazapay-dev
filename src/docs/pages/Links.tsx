@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { API, C, Callout, Code, Endpoint, H1, H2, Lead, Next, P } from '../kit'
+import { SANDBOX, C, Callout, Code, Endpoint, H1, H2, Lead, Next, P } from '../kit'
 import { OpFields, OpRef } from '../api'
 
 export default function Links() {
@@ -14,7 +14,7 @@ export default function Links() {
       </P>
 
       <H2>Criar</H2>
-      <Code lang="curl">{`curl ${API}/v1/payment-links \\
+      <Code lang="curl">{`curl ${SANDBOX}/v1/payment-links \\
   -H "Authorization: Bearer sk_test_…" \\
   -H "Content-Type: application/json" \\
   -d '{"amount": "150.00", "metadata": {"orderId": "ENC-881"}}'`}</Code>

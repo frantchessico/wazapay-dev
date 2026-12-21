@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { API, C, Callout, Code, H1, H2, Lead, Next, P, PANEL, Table } from '../kit'
+import { API, C, Callout, Code, H1, H2, Lead, Next, P, PANEL, PAY, SANDBOX, Table } from '../kit'
 import { OpRef } from '../api'
 
 export default function Autenticacao() {
@@ -10,7 +10,7 @@ export default function Autenticacao() {
         Um servidor autentica-se com uma chave de API secreta, no cabeçalho <C>Authorization</C>. As chaves criam-se no{' '}
         <a href={`${PANEL}/programadores`}>painel, em Programadores</a>.
       </Lead>
-      <Code lang="curl">{`curl ${API}/v1/checkouts \\
+      <Code lang="curl">{`curl ${SANDBOX}/v1/checkouts \\
   -H "Authorization: Bearer sk_test_…"`}</Code>
 
       <H2>Os quatro prefixos</H2>
@@ -66,20 +66,23 @@ export default function Autenticacao() {
 
       <H2>Teste e produção</H2>
       <P>
-        O endereço é o mesmo; é a chave que escolhe o ambiente. Os dois não se misturam: o que cria com <C>sk_test_</C> não existe para <C>sk_live_</C>, e
-        os endereços de webhook e os seus segredos também são de cada modo.
+        Cada modo tem o seu endereço: as chaves de teste falam com <C>{SANDBOX}</C>, as reais com <C>{API}</C>. Cada host só aceita chaves do seu
+        modo — uma <C>sk_test_</C> enviada ao endereço de produção é recusada com <C>wrong_mode_for_host</C>, e uma <C>sk_live_</C> no endereço de teste
+        também. Os dois ambientes não se misturam: o que cria com <C>sk_test_</C> não existe para <C>sk_live_</C>, e os endereços de webhook e os seus
+        segredos também são de cada modo.
       </P>
       <Table
         head={['', 'Teste', 'Produção']}
         rows={[
           ['Chave', <C>sk_test_…</C>, <C>sk_live_…</C>],
+          ['Endereço', <C>{SANDBOX}</C>, <C>{API}</C>],
           ['Dinheiro', 'Nenhum se move', 'Real'],
           ['Disponível', 'Depois de o negócio ser aprovado', 'Depois de o negócio ser aprovado'],
-          ['Endereço', <C>{API}</C>, <C>{API}</C>],
         ]}
       />
       <P>
-        Para passar a produção trocam-se a chave e o segredo do webhook, e mais nada no código. A lista completa está em{' '}
+        As páginas de pagamento alojadas (o <C>hostedUrl</C> das respostas) saem sempre de <C>{PAY}</C>, nos dois modos. Para passar a produção
+        trocam-se a chave, o endereço e o segredo do webhook; com um SDK o endereço vem da chave, por isso basta trocar a chave. A lista completa está em{' '}
         <Link to="/docs/producao">Ir para produção</Link>.
       </P>
 

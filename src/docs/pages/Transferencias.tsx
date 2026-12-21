@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { API, C, Callout, Code, Endpoint, H1, H2, Lead, Next, P, Params, Response, Step, Steps, Table } from '../kit'
+import { SANDBOX, C, Callout, Code, Endpoint, H1, H2, Lead, Next, P, Params, Response, Step, Steps, Table } from '../kit'
 
 export default function Transferencias() {
   return (
@@ -31,7 +31,7 @@ export default function Transferencias() {
           />
           <Code
             tabs={{
-              curl: `curl ${API}/v1/merchants/$MERCHANT_ID/recipients/resolve \\
+              curl: `curl ${SANDBOX}/v1/merchants/$MERCHANT_ID/recipients/resolve \\
   -H "Authorization: Bearer $WAZAPAY_SECRET_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{ "kind": "person", "destination": "841234321" }'`,
@@ -79,7 +79,7 @@ export default function Transferencias() {
           />
           <Code
             tabs={{
-              curl: `curl ${API}/v1/merchants/$MERCHANT_ID/transfers \\
+              curl: `curl ${SANDBOX}/v1/merchants/$MERCHANT_ID/transfers \\
   -H "Authorization: Bearer $WAZAPAY_SECRET_KEY" \\
   -H "Content-Type: application/json" \\
   -H "Idempotency-Key: transf-881-1" \\

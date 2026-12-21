@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { API, C, Callout, Code, H1, Lead, Next, P, PANEL, Response, SITE, Step, Steps } from '../kit'
+import { C, Callout, Code, H1, Lead, Next, P, PANEL, PAY, Response, SANDBOX, SITE, Step, Steps } from '../kit'
 import { NODE_SDK, PHP_SDK } from '../downloads'
 
 export default function InicioRapido() {
@@ -46,7 +46,7 @@ require __DIR__ . '/wazapay-php/src/autoload.php';`,
           </P>
           <Code
             tabs={{
-              curl: `curl ${API}/v1/checkouts \\
+              curl: `curl ${SANDBOX}/v1/checkouts \\
   -H "Authorization: Bearer $WAZAPAY_SECRET_KEY" \\
   -H "Content-Type: application/json" \\
   -H "Idempotency-Key: 7f3c1a52-9d0e-4b6a-8c21-5e4f0a9b7d13" \\
@@ -99,7 +99,7 @@ chk, _ := cli.Checkouts.Create(ctx, wazapay.CreateCheckoutParams{
     "redirectUrl": "https://a-sua-loja.co.mz/obrigado",
     "metadata": { "orderId": "1001" },
     "paymentIntentId": "00bccc84-9521-4572-9bf9-017bb990bba1",
-    "hostedUrl": "${API}/hosted/checkout/93dd563d-f9f4-46c9-8ab3-0b8205a651cf"
+    "hostedUrl": "${PAY}/hosted/checkout/93dd563d-f9f4-46c9-8ab3-0b8205a651cf"
   }
 }`}</Response>
           <P>
@@ -115,7 +115,7 @@ chk, _ := cli.Checkouts.Create(ctx, wazapay.CreateCheckoutParams{
           <Code
             tabs={{
               curl: `# No browser, abra o hostedUrl da resposta:
-open "${API}/hosted/checkout/93dd563d-f9f4-46c9-8ab3-0b8205a651cf"`,
+open "${PAY}/hosted/checkout/93dd563d-f9f4-46c9-8ab3-0b8205a651cf"`,
               node: `// Express
 res.redirect(303, checkout.hostedUrl);`,
               php: `header('Location: ' . $checkout['hostedUrl'], true, 303);
@@ -201,7 +201,8 @@ http_response_code(200);`,
         <Step title="Passar para produção">
           <P>
             Quando estiver pronto, crie uma chave <C>sk_live_</C> e um webhook no modo real (desligue o modo de teste no painel), e troque as duas
-            variáveis de ambiente. O código não muda. Veja a <Link to="/docs/producao">lista de verificação</Link>.
+            variáveis de ambiente. Com um SDK o endereço vem da chave, por isso o código não muda; em HTTP direto troque também o endereço (
+            <C>sandbox.wazapay.co.mz</C> → <C>api.wazapay.co.mz</C>). Veja a <Link to="/docs/producao">lista de verificação</Link>.
           </P>
         </Step>
       </Steps>

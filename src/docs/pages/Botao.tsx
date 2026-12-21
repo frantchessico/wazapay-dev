@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { API, C, Callout, Code, H1, H2, Lead, Next, P, Params } from '../kit'
+import { PAY, SANDBOX, C, Callout, Code, H1, H2, Lead, Next, P, Params } from '../kit'
 
 export default function Botao() {
   return (
@@ -18,7 +18,7 @@ export default function Botao() {
       <Code
         title="checkout.html"
         lang="html"
-      >{`<script src="${API}/hosted/wazapay.js"></script>
+      >{`<script src="${PAY}/hosted/wazapay.js"></script>
 
 <div id="pagar"></div>
 
@@ -54,7 +54,7 @@ $checkout = $wazapay->checkouts->create([
 ]);
 header('Content-Type: application/json');
 echo json_encode(['id' => $checkout['id']]);`,
-          curl: `curl ${API}/v1/checkouts \\
+          curl: `curl ${SANDBOX}/v1/checkouts \\
   -H "Authorization: Bearer $WAZAPAY_SECRET_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{"title": "Encomenda #1001", "amount": "150.00", "metadata": {"orderId": "1001"}}'

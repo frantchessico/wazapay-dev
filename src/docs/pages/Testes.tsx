@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { API, C, Callout, Code, H1, H2, Lead, Next, P, PANEL, Table } from '../kit'
+import { C, Callout, Code, H1, H2, Lead, Next, P, PANEL, SANDBOX, Table } from '../kit'
 
 export default function Testes() {
   return (
@@ -20,8 +20,8 @@ export default function Testes() {
         ]}
       />
       <P>
-        O endereço da API é o mesmo (<C>{API}</C>): é a chave que escolhe o modo. Os objectos de um modo não existem no outro — um checkout de teste não se
-        abre com uma chave real.
+        O endereço da API de teste é <C>{SANDBOX}</C> — é com ele que a sua chave <C>sk_test_</C> fala; produção é <C>api.wazapay.co.mz</C>. Cada host só
+        aceita chaves do seu modo. Os objectos de um modo não existem no outro — um checkout de teste não se abre com uma chave real.
       </P>
       <P>
         No <a href={PANEL}>painel</a>, o interruptor <strong>Modo teste</strong> mostra os pagamentos, as chaves e os webhooks de cada modo. Os webhooks de teste
@@ -49,7 +49,7 @@ export default function Testes() {
       <Callout kind="tip" title="Pagar sem browser">
         Para testes automáticos, o mesmo pagamento faz-se por API, sem chave (é o que a página faz):
       </Callout>
-      <Code lang="curl">{`curl ${API}/v1/public/checkouts/<checkoutId>/pay \\
+      <Code lang="curl">{`curl ${SANDBOX}/v1/public/checkouts/<checkoutId>/pay \\
   -H "Content-Type: application/json" \\
   -d '{"provider": "mpesa", "msisdn": "258840000000", "idempotencyKey": "teste-1"}'`}</Code>
 

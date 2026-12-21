@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { API, C, Code, Endpoint, H1, H2, Lead, Next, P, Params, Response, Table } from '../kit'
+import { SANDBOX, C, Code, Endpoint, H1, H2, Lead, Next, P, Params, Response, Table } from '../kit'
 
 export default function Reembolsos() {
   return (
@@ -38,7 +38,7 @@ export default function Reembolsos() {
       />
       <Code
         tabs={{
-          curl: `curl ${API}/v1/payment-intents/00bccc84-9521-4572-9bf9-017bb990bba1/refunds \\
+          curl: `curl ${SANDBOX}/v1/payment-intents/00bccc84-9521-4572-9bf9-017bb990bba1/refunds \\
   -H "Authorization: Bearer $WAZAPAY_SECRET_KEY" \\
   -H "Content-Type: application/json" \\
   -H "Idempotency-Key: encomenda-1001-reembolso-1" \\

@@ -286,5 +286,7 @@ export function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
 
 /** Os endereços que a documentação repete. */
 export const API = 'https://api.wazapay.co.mz'
+export const SANDBOX = 'https://sandbox.wazapay.co.mz'
+export const PAY = 'https://pay.wazapay.co.mz'
 export const PANEL = 'https://b2b.wazapay.co.mz'
 export const SITE = 'https://www.wazapay.co.mz'

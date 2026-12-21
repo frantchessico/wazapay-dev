@@ -4,6 +4,7 @@ import { C, Callout, H1, H2, Lead, Next, P, PANEL } from '../kit'
 const CHECK: Array<[string, React.ReactNode]> = [
   ['O negócio está activo', <>No painel, o negócio aparece como aprovado. Um negócio suspenso não abre as chaves <C>sk_live_</C>.</>],
   ['Chave real no servidor', <>Crie a <C>sk_live_</C> com o modo de teste desligado e ponha-a na variável de ambiente de produção. Nunca no código nem no browser.</>],
+  ['Endereço de produção', <>As chamadas reais vão para <C>api.wazapay.co.mz</C> (teste é <C>sandbox.wazapay.co.mz</C>); cada host só aceita chaves do seu modo. Com um SDK o endereço vem da chave e não mexe no código; em HTTP direto, troque-o.</>],
   ['Webhook real', <>Crie o endereço de produção com o modo de teste desligado (os webhooks de teste não recebem eventos reais) e use o segredo <C>whsec_</C> dele.</>],
   ['A encomenda só se dá por paga com o webhook', <>Nunca pelo regresso ao <C>redirectUrl</C> nem pelo <C>onPaid</C> do botão.</>],
   ['Confere o valor e a moeda', <>Antes de despachar, <C>data.amount</C> é o total da encomenda.</>],
@@ -19,7 +20,8 @@ export default function Producao() {
     <>
       <H1 kicker="Para produção">Ir para produção</H1>
       <Lead>
-        O código de teste e o de produção são o mesmo: mudam a chave e o segredo do webhook. Antes de trocar, confirme esta lista.
+        O código de teste e o de produção são quase o mesmo: mudam a chave, o endereço (de <C>sandbox.wazapay.co.mz</C> para <C>api.wazapay.co.mz</C>) e o
+        segredo do webhook. Com um SDK o endereço vem da chave, por isso basta trocar a chave e o segredo. Antes de trocar, confirme esta lista.
       </Lead>
       <H2>Lista de verificação</H2>
       <ol className="dx-list">

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { API, C, Callout, Code, H1, H2, Lead, Next, P } from '../kit'
+import { PAY, C, Callout, Code, H1, H2, Lead, Next, P } from '../kit'
 
 export default function SdkReact() {
   return (
@@ -16,7 +16,7 @@ export default function SdkReact() {
       </Callout>
 
       <H2>Carregar o script</H2>
-      <Code lang="html" title="index.html">{`<script src="${API}/hosted/wazapay.js"></script>`}</Code>
+      <Code lang="html" title="index.html">{`<script src="${PAY}/hosted/wazapay.js"></script>`}</Code>
 
       <H2>O botão</H2>
       <Code lang="node" title="PagarComWazaPay.tsx">{`import { useEffect, useId } from 'react';

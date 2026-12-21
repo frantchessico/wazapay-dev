@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { API, C, Callout, Code, Endpoint, H1, H2, Lead, Next, P, Params, Response, Table } from '../kit'
+import { PAY, SANDBOX, C, Callout, Code, Endpoint, H1, H2, Lead, Next, P, Params, Response, Table } from '../kit'
 
 export default function Checkout() {
   return (
@@ -73,7 +73,7 @@ export default function Checkout() {
       />
       <Code
         tabs={{
-          curl: `curl ${API}/v1/checkouts \\
+          curl: `curl ${SANDBOX}/v1/checkouts \\
   -H "Authorization: Bearer $WAZAPAY_SECRET_KEY" \\
   -H "Content-Type: application/json" \\
   -H "Idempotency-Key: 7f3c1a52-9d0e-4b6a-8c21-5e4f0a9b7d13" \\
@@ -126,7 +126,7 @@ http.Redirect(w, r, chk.HostedURL, http.StatusSeeOther)`,
     "metadata": { "orderId": "1001" },
     "paymentIntentId": "00bccc84-9521-4572-9bf9-017bb990bba1",
     "createdAt": "2026-10-12T01:52:10.411Z",
-    "hostedUrl": "${API}/hosted/checkout/93dd563d-f9f4-46c9-8ab3-0b8205a651cf"
+    "hostedUrl": "${PAY}/hosted/checkout/93dd563d-f9f4-46c9-8ab3-0b8205a651cf"
   }
 }`}</Response>
 
@@ -176,7 +176,7 @@ http.Redirect(w, r, chk.HostedURL, http.StatusSeeOther)`,
       />
       <Code
         tabs={{
-          curl: `curl ${API}/v1/public/checkouts/93dd563d-f9f4-46c9-8ab3-0b8205a651cf/status`,
+          curl: `curl ${SANDBOX}/v1/public/checkouts/93dd563d-f9f4-46c9-8ab3-0b8205a651cf/status`,
           node: `const { status } = await wazapay.checkouts.status(checkoutId);
 if (status === 'succeeded') { /* … */ }`,
           php: `$estado = $wazapay->checkouts->status($checkoutId);

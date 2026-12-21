@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { API, C, Code, Endpoint, H1, H2, Lead, Next, P, Table } from '../kit'
+import { SANDBOX, C, Code, Endpoint, H1, H2, Lead, Next, P, Table } from '../kit'
 import { OpFields, OpRef } from '../api'
 
 export default function QR() {
@@ -14,7 +14,7 @@ export default function QR() {
       </P>
 
       <H2>Criar</H2>
-      <Code lang="curl">{`curl ${API}/v1/qr-codes \\
+      <Code lang="curl">{`curl ${SANDBOX}/v1/qr-codes \\
   -H "Authorization: Bearer sk_test_…" \\
   -H "Content-Type: application/json" \\
   -d '{"type": "dynamic", "amount": "150.00", "label": "Banca da Mafalala"}'`}</Code>

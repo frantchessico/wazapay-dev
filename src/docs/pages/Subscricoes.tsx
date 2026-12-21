@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { API, C, Callout, Code, Endpoint, H1, H2, Lead, Next, P, PANEL, Params, Response, Step, Steps, Table } from '../kit'
+import { SANDBOX, C, Callout, Code, Endpoint, H1, H2, Lead, Next, P, PANEL, Params, Response, Step, Steps, Table } from '../kit'
 
 export default function Subscricoes() {
   return (
@@ -19,7 +19,7 @@ export default function Subscricoes() {
           <P>
             Ou pela API, com a chave <C>sk_</C> do negócio. São os mesmos planos: o que cria aqui aparece no painel.
           </P>
-          <Code lang="curl">{`curl -X POST ${API}/v1/subscription-plans \\
+          <Code lang="curl">{`curl -X POST ${SANDBOX}/v1/subscription-plans \\
   -H "Authorization: Bearer $WAZAPAY_SECRET_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{
@@ -53,7 +53,7 @@ export default function Subscricoes() {
           />
           <Code
             tabs={{
-              curl: `curl ${API}/v1/subscription-checkouts \\
+              curl: `curl ${SANDBOX}/v1/subscription-checkouts \\
   -H "Authorization: Bearer $WAZAPAY_SECRET_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{
@@ -146,7 +146,7 @@ header('Location: ' . $sessao['url'], true, 303);`,
           </P>
           <Code
             tabs={{
-              curl: `curl -X POST ${API}/v1/subscriptions/<subscriptionId>/portal-session \\
+              curl: `curl -X POST ${SANDBOX}/v1/subscriptions/<subscriptionId>/portal-session \\
   -H "Authorization: Bearer $WAZAPAY_SECRET_KEY"`,
               node: `const { portalUrl } = await wazapay.subscriptions.portalSession(subscriptionId);
 res.redirect(303, portalUrl);`,
