@@ -50,6 +50,12 @@ export const sections: DocSection[] = [
     ],
   },
   {
+    title: 'Enviar dinheiro',
+    pages: [
+      { path: '/docs/transferencias', title: 'Transferências (Connect)', summary: 'Enviar dinheiro para uma pessoa ou empresa, por API.', keywords: 'transfers transferências connect payout payouts:write b2c b2b enviar dinheiro recipients resolve beneficiary circuito fechado' },
+    ],
+  },
+  {
     title: 'Para produção',
     pages: [
       { path: '/docs/producao', title: 'Ir para produção', summary: 'A lista do que verificar antes de usar sk_live_.', keywords: 'live checklist sk_live verificação' },

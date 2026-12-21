@@ -37,6 +37,7 @@ const GUIDES: Array<[string, React.LazyExoticComponent<React.ComponentType>]> = 
   ['/docs/faturas', lazy(() => import('./docs/pages/Faturas'))],
   ['/docs/loja', lazy(() => import('./docs/pages/Loja'))],
   ['/docs/saldo', lazy(() => import('./docs/pages/Saldo'))],
+  ['/docs/transferencias', lazy(() => import('./docs/pages/Transferencias'))],
   ['/docs/bibliotecas/go', lazy(() => import('./docs/pages/SdkGo'))],
   ['/docs/bibliotecas/nextjs', lazy(() => import('./docs/pages/SdkNext'))],
   ['/docs/bibliotecas/nestjs', lazy(() => import('./docs/pages/SdkNest'))],

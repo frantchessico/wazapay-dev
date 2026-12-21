@@ -31,6 +31,11 @@ const GROUPS: Array<[string, Array<[string, React.ReactNode]>]> = [
     ['store_cart.paid', 'Um carrinho da loja do painel foi pago.'],
     ['inventory.low_stock', 'Um produto da loja ficou com pouco stock.'],
   ]],
+  ['Transferências (Connect)', [
+    ['transfer.created', 'Uma transferência por chave foi aceite (pode estar à espera de aprovação).'],
+    ['transfer.paid', 'O dinheiro chegou ao destino.'],
+    ['transfer.failed', 'A transferência não saiu.'],
+  ]],
 ]
 
 export default function Eventos() {
@@ -221,6 +226,23 @@ export default function Eventos() {
         Quando o cliente retira a autorização de débito, chega <C>subscription.updated</C> com <C>change: "mandate_revoked"</C> e{' '}
         <C>status: "canceled"</C>, e não <C>subscription.canceled</C>. Decida o acesso por <C>data.status</C>.
       </Callout>
+
+      <H3>transfer.*</H3>
+      <P>
+        As transferências por chave (<Link to="/docs/transferencias">WazaPay Connect</Link>). O <C>data</C> nunca traz o telemóvel nem o nome do destino —
+        só o tipo e a referência.
+      </P>
+      <Response status="transfer.paid · data">{`{
+  "transferId": "transf_9a7f…",
+  "reference": "TRF-2026-000881",
+  "amount": { "amountMinorUnits": 1500000, "currency": "MZN" },
+  "destinationKind": "person",
+  "status": "paid",
+  "requiredApprovals": 0
+}`}</Response>
+      <P>
+        <C>status</C> acompanha a transferência (<C>pending_approval</C>, <C>paid</C>, <C>failed</C>). <C>destinationKind</C> é <C>person</C> ou <C>business</C>.
+      </P>
 
       <H3>store_cart.paid e inventory.low_stock</H3>
       <P>

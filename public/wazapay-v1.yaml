@@ -1594,6 +1594,39 @@ components:
         merchantAccountId: { type: string, format: uuid }
         storeSlug: { type: string }
 
+    Transfer:
+      type: object
+      description: |
+        Uma transferência do WazaPay Connect: dinheiro de um negócio PARA uma
+        pessoa (B2C) ou outra empresa (B2B), por chave com `payouts:write`.
+        Circuito fechado (o destino tem conta WazaPay). Dentro dos tectos nasce
+        `paid`; acima do limiar fica `pending_approval` à espera da equipa.
+      properties:
+        id: { type: string, format: uuid }
+        reference: { type: string }
+        status: { type: string, enum: [pending_approval, executing, paid, failed, cancelled] }
+        amount: { $ref: '#/components/schemas/Money' }
+        fee:
+          allOf: [{ $ref: '#/components/schemas/Money' }]
+          description: Sempre zero nesta fase.
+        destination:
+          type: object
+          properties:
+            kind: { type: string, enum: [person, business] }
+            ref: { type: string, description: 'Mascarado para uma pessoa (ex.: 84 ••• 321).' }
+            resolvedName: { type: string }
+        requiredApprovals: { type: integer }
+        createdAt: { type: string, format: date-time }
+
+    RecipientResolution:
+      type: object
+      description: O titular confirmado de um destino, sem mover dinheiro.
+      properties:
+        found: { type: boolean }
+        kind: { type: string, enum: [person, business] }
+        resolvedName: { type: string }
+        ref: { type: string }
+
     StoreListing:
       type: object
       properties:
@@ -5083,6 +5116,161 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { description: '`MERCHANT_NOT_FOUND`.' }
         '409': { description: '`MERCHANT_ACCOUNT_NOT_PROVISIONED`.' }
+
+  /ledger/v1/merchants/{merchantId}/transfers:
+    parameters:
+      - $ref: '#/components/parameters/MerchantIdPath'
+    get:
+      tags: [Dinheiro do negócio]
+      summary: Transferências por chave (as mais recentes)
+      security:
+        - apiKey: [payouts:write]
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema: { type: string, enum: [pending_approval, executing, paid, failed, cancelled] }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      transfers:
+                        type: array
+                        items: { $ref: '#/components/schemas/Transfer' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Dinheiro do negócio]
+      summary: Iniciar uma transferência (B2C/B2B)
+      description: |
+        Chave `sk_` com `payouts:write`. Circuito fechado: o destino tem de ter
+        conta WazaPay (senão `BENEFICIARY_NOT_FOUND`). Dentro dos tectos liquida
+        já (`paid`); acima do limiar de aprovação fica `pending_approval`. Uma
+        pessoa da equipa (contexto de utilizador) é recusada com
+        `USE_BUSINESS_PAYOUTS` — para isso há o levantamento de negócio.
+      security:
+        - apiKey: [payouts:write]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind, destination, amount, idempotencyKey]
+              properties:
+                kind: { type: string, enum: [person, business] }
+                destination:
+                  type: string
+                  description: Telemóvel (person) ou número da conta (business).
+                amount: { $ref: '#/components/schemas/Money' }
+                description: { type: string }
+                idempotencyKey: { type: string }
+      responses:
+        '201':
+          description: Iniciada (ou a mesma, se repetiu a chave idempotente).
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: '#/components/schemas/Transfer' }
+        '400': { description: '`VALIDATION_ERROR`.' }
+        '403': { description: '`INSUFFICIENT_SCOPE` (a chave não tem `payouts:write`), `USE_BUSINESS_PAYOUTS`.' }
+        '404': { description: '`BENEFICIARY_NOT_FOUND` (o destino não tem conta WazaPay).' }
+        '409': { description: '`TRANSFER_REQUIRES_APPROVAL` (precisa de aprovação e não há quem aprove), `IDEMPOTENCY_KEY_REUSED`.' }
+        '422': { description: '`INSUFFICIENT_BALANCE`, `TRANSFER_OVER_PER_OPERATION` (acima do tecto por operação).' }
+        '503': { description: '`BUSINESS_PAYOUTS_NOT_CONFIGURED`.' }
+
+  /ledger/v1/merchants/{merchantId}/transfers/{transferId}:
+    parameters:
+      - $ref: '#/components/parameters/MerchantIdPath'
+      - name: transferId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Dinheiro do negócio]
+      summary: Uma transferência
+      security:
+        - apiKey: [payouts:write]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: '#/components/schemas/Transfer' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: '`TRANSFER_NOT_FOUND`.' }
+
+  /ledger/v1/merchants/{merchantId}/transfers/{transferId}/cancel:
+    parameters:
+      - $ref: '#/components/parameters/MerchantIdPath'
+      - name: transferId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      tags: [Dinheiro do negócio]
+      summary: Cancelar uma transferência à espera de aprovação
+      security:
+        - apiKey: [payouts:write]
+      responses:
+        '200':
+          description: Cancelada (repetir devolve-a já cancelada).
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: '#/components/schemas/Transfer' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: '`BUSINESS_PAYOUT_NOT_FOUND`.' }
+        '409': { description: '`BUSINESS_PAYOUT_CLOSED` (já não espera aprovação).' }
+
+  /ledger/v1/merchants/{merchantId}/recipients/resolve:
+    parameters:
+      - $ref: '#/components/parameters/MerchantIdPath'
+    post:
+      tags: [Dinheiro do negócio]
+      summary: Confirmar o titular de um destino (não move dinheiro)
+      security:
+        - apiKey: [payouts:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind, destination]
+              properties:
+                kind: { type: string, enum: [person, business] }
+                destination: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: '#/components/schemas/RecipientResolution' }
+        '403': { $ref: '#/components/responses/Forbidden' }
 
   /ledger/v1/merchants/{merchantId}/settlement:
     parameters:
