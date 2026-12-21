@@ -60,7 +60,7 @@ info:
     negócio, por isso **nenhum id de conta é obrigatório**:
 
     ```bash
-    curl https://api-wazapay.savanapoint.com/v1/checkouts \
+    curl https://api.wazapay.co.mz/v1/checkouts \
       -H "Authorization: Bearer sk_test_…" \
       -H "Content-Type: application/json" \
       -d '{"title":"Camisola","amount":"150.00"}'
@@ -190,18 +190,16 @@ info:
     e pode mudar.
   contact:
     name: WazaPay
-    url: https://wazapay.mz
+    url: https://wazapay.co.mz
 
 servers:
-  # ⚠️ Verificado em 2026-08-05: o domínio `wazapay.mz` NÃO tem registo DNS.
-  # Estes são os endereços pretendidos, não os actuais. Até o domínio ser
-  # provisionado, aponte o cliente para o endereço onde a plataforma corre de
-  # facto — no SDK, pela opção `baseUrl`. Reconfirmado em 2026-10-04 (T161):
-  # sem DNS. O que registar e apontar está em infra/dominios.md.
-  - url: https://api-staging.wazapay.mz
-    description: Staging (por provisionar)
-  - url: https://api.wazapay.mz
-    description: Produção (por provisionar)
+  # Dois hosts, um modo cada (partição imposta no gateway): o host de produção
+  # só aceita chaves sk_live/pk_live, o de sandbox só sk_test/pk_test. A chave do
+  # modo errado no host errado é recusada com 403 wrong_mode_for_host.
+  - url: https://api.wazapay.co.mz
+    description: Produção — chaves sk_live/pk_live
+  - url: https://sandbox.wazapay.co.mz
+    description: Sandbox — chaves sk_test/pk_test
 
 security:
   - apiKey: []

@@ -324,6 +324,10 @@ Fala a API 1.5.
   `/ledger/v1/...` (o `/ledger` era o nome do serviço interno). O servidor
   aceita os dois, por isso a actualização não quebra nada; quem inspecciona o
   tráfego deixa de ver o `/ledger`.
+- **Alterado** — o endereço por omissão sai do prefixo da chave:
+  `sk_test_`/`pk_test_` vão para `https://sandbox.wazapay.co.mz`, as reais para
+  `https://api.wazapay.co.mz` (antes era um único host de pré-lançamento). Passe
+  `baseUrl` só para apontar a um ambiente próprio.
 
 ### 2.1.0 — 2026-10-12
 
@@ -391,6 +395,10 @@ Fala a API 1.1. Sem mudanças que partam código existente.
 - **Alterado** — o plugin chama a API no caminho limpo `/v1/...` em vez de
   `/ledger/v1/...` (o `/ledger` era o nome do serviço interno). O servidor
   aceita os dois, por isso a actualização não quebra lojas já ligadas.
+- **Alterado** — o «Ambiente» aponta agora para os endereços reais: Produção
+  `https://api.wazapay.co.mz` e Staging `https://sandbox.wazapay.co.mz` (antes
+  ambos iam para um único host de pré-lançamento). A página de pagamento usa o
+  `hostedUrl` devolvido pela API (`pay.wazapay.co.mz`).
 
 ### 1.2.0 — 2026-10-12
 
@@ -430,6 +438,10 @@ Fala a API 1.5 (`API_VERSION`).
   `/ledger/v1/...` (o `/ledger` era o nome do serviço interno). O servidor
   aceita os dois, por isso a actualização não quebra nada; quem inspecciona o
   tráfego deixa de ver o `/ledger`.
+- **Alterado** — o endereço por omissão sai do prefixo da chave:
+  `sk_test_`/`pk_test_` vão para `https://sandbox.wazapay.co.mz`, as reais para
+  `https://api.wazapay.co.mz` (antes era um único host de pré-lançamento). Passe
+  `baseUrl` só para apontar a um ambiente próprio.
 
 ### 2.1.0 — 2026-10-12
 

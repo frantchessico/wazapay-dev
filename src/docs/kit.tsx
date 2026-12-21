@@ -210,7 +210,7 @@ export function Endpoint({ method, path }: { method: 'GET' | 'POST' | 'PATCH' | 
     <div className="dx-endpoint">
       <span className={`dx-method dx-method--${method.toLowerCase()}`}>{method}</span>
       <code>{path}</code>
-      <CopyButton text={`https://api-wazapay.savanapoint.com${path}`} label="Copiar o endereço" />
+      <CopyButton text={`https://api.wazapay.co.mz${path}`} label="Copiar o endereço" />
     </div>
   )
 }
@@ -285,6 +285,6 @@ export function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
 }
 
 /** Os endereços que a documentação repete. */
-export const API = 'https://api-wazapay.savanapoint.com'
+export const API = 'https://api.wazapay.co.mz'
 export const PANEL = 'https://b2b.wazapay.co.mz'
 export const SITE = 'https://www.wazapay.co.mz'

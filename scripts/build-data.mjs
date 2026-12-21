@@ -6,7 +6,7 @@ import { parse } from 'yaml'
 
 const root = new URL('..', import.meta.url).pathname
 const spec = parse(readFileSync(root + 'public/wazapay-v1.yaml', 'utf8'))
-const API = 'https://api-wazapay.savanapoint.com'
+const API = 'https://api.wazapay.co.mz'
 
 const slug = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 const refName = (r) => r.split('/').pop()
