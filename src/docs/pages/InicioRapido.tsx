@@ -14,7 +14,7 @@ export default function InicioRapido() {
       <Steps>
         <Step title="Obter a chave de teste">
           <P>
-            Entre no <a href={`${PANEL}/entrar`}>painel Negócios</a> com o número da sua conta WazaPay (precisa de um negócio aprovado: uma loja pessoal, pedida na app WazaPay, ou uma conta empresarial, aberta no painel).
+            Entre no <a href={`${PANEL}/entrar`}>painel Commerce</a> com o número da sua conta WazaPay (precisa de um negócio aprovado: uma loja pessoal, pedida na app WazaPay, ou uma conta empresarial, aberta no painel).
             Ligue o <strong>Modo teste</strong> no topo, abra <a href={`${PANEL}/programadores`}>Programadores</a> e carregue em <strong>Criar</strong> na linha da
             chave secreta. Copie a chave <C>sk_test_…</C>: só aparece uma vez.
           </P>

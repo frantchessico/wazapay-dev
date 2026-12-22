@@ -55,7 +55,7 @@ export default function Autenticacao() {
       <ol className="dx-list">
         <li>
           Tenha um negócio aprovado: a <strong>loja pessoal</strong>, pedida na app WazaPay (Perfil › Receber pagamentos como loja), ou a{' '}
-          <strong>conta empresarial</strong>, aberta no <a href={PANEL}>painel Negócios</a>. As chaves só existem depois da aprovação.
+          <strong>conta empresarial</strong>, aberta no <a href={PANEL}>painel Commerce</a>. As chaves só existem depois da aprovação.
         </li>
         <li>Em <a href={`${PANEL}/programadores`}>Programadores</a>, crie uma chave e escolha o modo: teste ou real.</li>
         <li>Copie-a nesse momento: a chave aparece uma única vez. A WazaPay não a consegue mostrar de novo.</li>

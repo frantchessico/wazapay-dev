@@ -79,7 +79,7 @@ export function DocsLayout({ children }: { children: ReactNode }) {
             <div className="dx-side__title">Ajuda</div>
             <ul>
               <li><a href="/wazapay-v1.yaml" download>OpenAPI (wazapay-v1.yaml)</a></li>
-              <li><a href={`${PANEL}/programadores`}>Painel Negócios › Programadores</a></li>
+              <li><a href={`${PANEL}/programadores`}>Painel Commerce › Programadores</a></li>
             </ul>
           </div>
         </aside>

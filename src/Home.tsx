@@ -132,7 +132,7 @@ export function Home() {
           <h2 className="wd-h2">Do zero ao primeiro pagamento</h2>
           <ol className="wd-tiles wd-tiles--3">
             {[
-              ['Crie a conta de negócio', 'No painel Negócios, com o seu número e o código por SMS.'],
+              ['Crie a conta de negócio', 'No painel Commerce, com o seu número e o código por SMS.'],
               ['Gere uma chave de teste', <>Em Programadores, com o modo teste ligado. As <code className="dx-inline">sk_test_</code> nunca movem dinheiro real.</>],
               ['Crie o primeiro checkout', <>Um pedido com o título e o valor. Confirme a encomenda pelo webhook; depois troque para <code className="dx-inline">sk_live_</code>.</>],
             ].map(([t, d], i) => (

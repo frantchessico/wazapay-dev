@@ -135,7 +135,7 @@ info:
     As chaves, de teste e `live`, emitem-se depois de o negócio ser aprovado.
     Um negócio nasce por uma de duas portas, as duas com aprovação da WazaPay: a
     **loja pessoal** (quem vende em nome próprio), pedida na app WazaPay, ou a
-    **conta empresarial**, aberta no painel Negócios. Não se cria negócio pela
+    **conta empresarial**, aberta no painel Commerce. Não se cria negócio pela
     API (`POST /merchants/v1/merchants` responde `410`).
 
     ## Idempotência
@@ -224,7 +224,7 @@ tags:
   - name: Catálogo do negócio
     description: |
       Produtos com variantes e stock, importação de CSV, páginas de venda,
-      links de pagamento, clientes e o Início do painel Negócios (§53).
+      links de pagamento, clientes e o Início do painel Commerce (§53).
   - name: Dinheiro do negócio
     description: |
       Saldo, pagamentos recebidos, reembolsos, conta de liquidação e
@@ -7582,7 +7582,7 @@ paths:
         duas portas, as duas aprovadas pela WazaPay: a **loja pessoal** (quem
         vende em nome próprio), pedida na app WazaPay em Perfil → Receber
         pagamentos como loja, ou a **conta empresarial** (Lda, SA, EI,
-        sociedade unipessoal, associação), aberta no painel Negócios. Depois
+        sociedade unipessoal, associação), aberta no painel Commerce. Depois
         da aprovação, o negócio aparece em `GET /merchants/v1/me`.
       responses:
         '410': { description: '`merchant_create_retired`.' }
